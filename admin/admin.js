@@ -372,7 +372,11 @@
   function drawMap(e) {
     if (!window.L) return;
     const map = L.map("map", { zoomControl: false, attributionControl: true }).setView([e.lat, e.lon], 15);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+    // Samma vinterkarta som i appen (MapTiler Winter, bygger på OpenStreetMap).
+    L.tileLayer("https://api.maptiler.com/maps/winter-v2/256/{z}/{x}/{y}@2x.png?key=28L7vi5wrSn8AXfjd9ez", {
+      maxZoom: 18,
+      attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">© MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>',
+    }).addTo(map);
     if (Array.isArray(e.track) && e.track.length > 1) {
       L.polyline(e.track, { color: "#0B1533", weight: 3, opacity: 0.8 }).addTo(map);
     }
