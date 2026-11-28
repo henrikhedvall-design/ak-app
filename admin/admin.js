@@ -618,7 +618,7 @@
       <div class="card profile-card">
         ${avatar(u.name, u.avatar, "xl")}
         <div class="grow">
-          <h1 class="display">${esc(u.name)} ${isSusp ? `<span class="tag dot suspended">Avstängd${forever(u.suspended_until) ? "" : ` till ${day(u.suspended_until)}`}</span>` : '<span class="tag dot active">Aktiv</span>'}<span class="tag info">Ålder 13+ bekräftad</span></h1>
+          <h1 class="display">${esc(u.name)} ${isSusp ? `<span class="tag dot suspended">Avstängd${forever(u.suspended_until) ? "" : ` till ${day(u.suspended_until)}`}</span>` : '<span class="tag dot active">Aktiv</span>'}<span class="tag info">Ålder 15+ bekräftad</span></h1>
           <div class="muted" style="margin-top:6px">${u.age} år · medlem sedan ${day(u.created_at)} ${new Date(u.created_at).getFullYear()} · senast aktiv ${lastActive(u.last_active_at)}${u.home_town ? ` · hemort ${esc(u.home_town)}` : ""}${u.email ? ` · ${esc(u.email)}` : ""}</div>
           ${isSusp && u.suspended_reason ? `<div class="muted" style="margin-top:4px">Skäl: ${esc(u.suspended_reason)}</div>` : ""}
         </div>
