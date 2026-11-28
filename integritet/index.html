@@ -12,7 +12,7 @@
   <div class="wrap">
     <span class="logo">Åk!</span>
     <h1>Integritetspolicy</h1>
-    <p>Gäller från 25 november 2026.</p>
+    <p>Gäller från 28 november 2026.</p>
   </div>
 </header>
 <main>
@@ -21,7 +21,7 @@
   <h2>Kort sammanfattning</h2>
   <ul>
     <li>Åk! mäter fart, hopp och snurr med telefonens GPS och rörelsesensorer, men bara när du själv startar en inspelning.</li>
-    <li>Ditt namn, din profilbild och dina bästa resultat, med plats på kartan, kan synas för andra på topplistorna och i flödet. Du kan göra nya åk privata.</li>
+    <li>Ditt namn, din profilbild och dina bästa resultat, med plats på kartan, kan synas för andra på topplistorna och i flödet. Höjdpunkter läggs ut i flödet automatiskt. Du kan dölja enskilda åk och göra nya åk privata.</li>
     <li>Krascher och g-krafter i krascher stannar på din telefon och visas aldrig för andra.</li>
     <li>Vi säljer aldrig dina uppgifter och visar ingen reklam.</li>
     <li>Du kan ladda ner din data och radera ditt konto direkt i appen.</li>
@@ -39,6 +39,7 @@
   <h3>Konto och profil</h3>
   <ul>
     <li>Inloggning med Apple eller Google: vi får ett konto-id och, om du tillåter det, din e-postadress och ditt namn. Vi får aldrig ditt lösenord.</li>
+    <li>Inloggning med e-post och lösenord finns bara för konton som vi skapat, till exempel för App Store-granskningen. Lösenordet sparas krypterat hos Supabase.</li>
     <li>Förnamn, efternamn och, om du vill, hemort och profilbild. Ditt riktiga namn visas på topplistorna och hemorten på din profil för andra inloggade.</li>
     <li>Födelsedatum, som bara används för att kontrollera att du är minst 13 år. Det visas aldrig för andra.</li>
     <li>Kön, om du vill ange det (Kvinna, Man eller Annat). Det används bara för filtret Kvinnor/Män på topplistorna och visas inte på din profil. Den som filtrerar på Kvinnor eller Män ser dig i den listan. Väljer du Annat eller Vill inte ange syns du bara under Alla. Du kan ändra eller ta bort det när som helst i Redigera profil.</li>
@@ -47,14 +48,16 @@
   <h3>Plats (GPS)</h3>
   <ul>
     <li>Medan du spelar in använder appen din plats, även när telefonen ligger låst i fickan, för att mäta farten, visa var du åkt på kartan och se vilken skidort du är i.</li>
-    <li>Spåret för skiddagen och platsen där varje rekord sattes sparas på servern och kan visas för andra på kartan.</li>
-    <li>Appen använder inte din plats när du inte spelar in.</li>
+    <li>När skärmen Spela in är öppen använder appen också din plats, för att visa GPS-läget och vilken skidort du är i innan du startar.</li>
+    <li>Kartan över skiddagen sparas på servern och visas bara för dig. Platsen där varje rekord sattes kan visas för andra på kartan.</li>
+    <li>I övrigt använder appen inte din plats.</li>
   </ul>
 
   <h3>Rörelsesensorer och barometer</h3>
   <ul>
     <li>Accelerometer, gyro och barometer används under inspelningen för att känna igen hopp, lufttid, snurr, volter och krascher.</li>
-    <li>Rådatan stannar på telefonen. Till servern skickas bara resultaten (till exempel 1,2 s lufttid eller 78 km/h) och ett kort utdrag av sensordatan runt varje rekord, som används i fuskkontrollen.</li>
+    <li>Under inspelningen använder appen också iPhones rörelseigenkänning (Rörelse och träning) för att känna igen bilkörning, och barometern för att se att du åker nedför. Det sker på telefonen och skickas inte till servern.</li>
+    <li>Rådatan stannar på telefonen. Till servern skickas bara resultaten (till exempel 1,2 s lufttid eller 78 km/h) och ett kort utdrag av sensordatan runt varje rekord. Det används i fuskkontrollen och visas som g-kraftskurvan på åket, även för andra.</li>
     <li>Krascher och g-krafter i krascher skickas aldrig till servern.</li>
   </ul>
 
@@ -62,19 +65,21 @@
   <ul>
     <li>Om du ger appen tillgång till Bilder letar den upp bilder och videor från samma tid som dina åk och föreslår dem. Det sker på telefonen.</li>
     <li>Bara de bilder och videor du själv väljer laddas upp. De visas för andra tillsammans med åket.</li>
-    <li>Uppladdade bilder kan kontrolleras automatiskt av ett bildfilter (OpenAI:s modereringstjänst) så att olämpligt innehåll inte visas. Bilden används bara för kontrollen.</li>
+    <li>Uppladdade bilder, videor och profilbilder kan kontrolleras automatiskt av ett bildfilter (OpenAI:s modereringstjänst) så att olämpligt innehåll inte visas. Bilden används bara för kontrollen.</li>
   </ul>
 
   <h3>Skiddagar och resultat</h3>
   <ul>
     <li>Datum, skidort, antal åk, sträcka, tid och dina resultat för fart, lufttid och rotation.</li>
     <li>Om ett resultat är privat eller ej. Privata åk syns bara för dig.</li>
+    <li>Dina personbästa, topp 3-placeringar och filmade åk läggs automatiskt ut som inlägg i flödet. Du kan dölja ett åk från flödet eller göra det privat.</li>
+    <li>Hopp och krascher räknas bara när GPS:en visar att du åker. En fart som fuskkontrollen stryker, till exempel för att den såg ut som bilkörning, sparas bara på telefonen. Trycker du Det var skidåkning skickas den till servern, med skälet till att den ströks, och granskas av en moderator.</li>
   </ul>
 
   <h3>Rapporter, blockeringar och notiser</h3>
   <ul>
     <li>Om du rapporterar eller blockerar någon sparas det, så att vi kan hantera rapporten och dölja innehållet för dig.</li>
-    <li>Om du tillåter notiser sparas en push-adress för telefonen, så att vi kan meddela dig om till exempel nya placeringar eller beslut i granskningen.</li>
+    <li>Om du tillåter notiser sparas en push-adress för telefonen, så att vi kan meddela dig om till exempel när någon slår ditt rekord eller när ett rekord har granskats.</li>
     <li>När du senast använde appen.</li>
   </ul>
 </section>
@@ -92,8 +97,8 @@
 <section>
   <h2>Vilka som ser vad</h2>
   <ul>
-    <li><strong>Andra användare</strong> ser ditt namn, din profilbild, skidort, dina offentliga resultat, var på kartan de sattes, kartan över skiddagen och bilder och videor du lagt till.</li>
-    <li><strong>Bara du</strong> ser privata åk, krascher, ditt födelsedatum och din e-postadress.</li>
+    <li><strong>Andra användare</strong> ser ditt namn, din profilbild, din hemort, skidort, dina offentliga resultat med g-kraftskurvan, var på kartan de sattes och bilder och videor du lagt till. Har du angett kön syns du i listan Kvinnor eller Män.</li>
+    <li><strong>Bara du</strong> ser privata åk, krascher, kartan över skiddagen, ditt födelsedatum, ditt kön och din e-postadress.</li>
     <li><strong>Våra moderatorer</strong> ser rekord som granskas och innehåll som rapporterats, för att kunna godkänna, avvisa eller ta bort det.</li>
   </ul>
 </section>
