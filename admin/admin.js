@@ -330,7 +330,7 @@
         ${next ? `<a class="btn btn-outline btn-small" href="#/arende/${esc(next.key)}">Nästa ›</a>` : ""}</div>
       <div class="case-head"><h1 class="display">${esc(title)}</h1>${status ? tag(status) : ""}${signal ? `<span class="tag neutral">${esc(signal)}</span>` : ""}</div>
       <div class="case-meta">${avatar(u?.name, u?.avatar)}<strong><a href="#/anvandare/${esc(u?.id)}" style="color:inherit">${esc(u?.name || "")}</a></strong>
-        ${e ? `<span>· ${esc(e.resort_name)} · ${longDay(e.time)} ${time(e.time)} · inskickat ${sinceText(e.created_at)}</span>` : ""}</div>
+        ${e ? `<span class="meta-sep">·</span><span class="meta-text">${esc(e.resort_name)} · ${longDay(e.time)} ${time(e.time)} · inskickat ${sinceText(e.created_at)}</span>` : ""}</div>
       <div class="case-grid">
         ${valueCard}${mapCard}${avatarCard}
         <div class="case-side">

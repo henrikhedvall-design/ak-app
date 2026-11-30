@@ -206,6 +206,8 @@ tr.clickable:hover td { background: #FAFBFE; }
 .case-head h1 { font-size: 44px; margin: 0; }
 .case-meta { display: flex; align-items: center; gap: 8px; color: var(--ink-muted); margin: 12px 0 24px; flex-wrap: wrap; }
 .case-meta strong { color: var(--ink); font-weight: 600; }
+/* Långa signaler (t.ex. fuskkontrollen) bryts över flera rader i stället för att klippas. */
+.case-head .tag { white-space: normal; max-width: 100%; line-height: 1.35; border-radius: 12px; }
 .case-grid { display: grid; grid-template-columns: 1fr 1fr 330px; gap: 16px; align-items: start; }
 .case-grid .span2 { grid-column: span 2; }
 .case-side { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 16px; }
@@ -357,6 +359,9 @@ tr.clickable:hover td { background: #FAFBFE; }
   /* iOS zoomar in när man trycker i ett fält med text under 16 px, och zoomen ligger kvar efter inloggningen. */
   input, textarea, select, .field, .search { font-size: 16px; }
   h1.page, .case-head h1 { font-size: 28px; }
+  /* På mobilen hamnar ort och tid på egen rad, utan punkt först. */
+  .case-meta .meta-sep { display: none; }
+  .case-meta .meta-text { flex-basis: 100%; }
   .chips { gap: 6px; }
   .chip { font-size: 14px; height: 34px; padding: 0 12px; }
   /* Tabellerna blir kort, en per rad */
