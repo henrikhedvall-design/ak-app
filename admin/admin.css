@@ -265,6 +265,7 @@ tr.clickable:hover td { background: #FAFBFE; }
 .profile-card { display: flex; align-items: center; gap: 20px; padding: 24px; }
 .profile-card h1 { font-size: 30px; margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .profile-card .grow { flex: 1; min-width: 0; }
+.meta-line { overflow-wrap: anywhere; }
 .profile-card .btns { display: flex; gap: 10px; }
 .pb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
 .pb { border-radius: var(--radius); padding: 18px 20px; }

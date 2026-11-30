@@ -20,9 +20,9 @@
   ];
 
   const users = [
-    ["u1", "Oskar Berg", "oskar.b@icloud.com", "apple", 16, 12, ago(20), null],
+    ["u1", "Oskar Berg", "95ps7m7m69@privaterelay.appleid.com", "apple", 16, 12, ago(20), null],
     ["u5", "Elsa Holm", "elsa.holm@gmail.com", "apple", 24, 31, ago(90), null],
-    ["u3", "Maja Ek", "maja.ek@icloud.com", "apple", 19, 8, ago(60), null],
+    ["u3", "Maja Ek", "maja.ek.skidor.och.snowboard@exempelmail.com", "email", 19, 8, ago(60), null],
     ["u2", "Leo Sund", "leo.sund@gmail.com", "google", 17, 5, ago(2 * 1440), new Date(Date.now() + 20 * 86400000).toISOString()],
     ["u4", "Ida Norén", "ida.noren@hotmail.com", "google", 28, 14, ago(1440), null],
     ["u8", "Nils Åberg", "nils.a@icloud.com", "apple", 15, 3, ago(5 * 1440), new Date(Date.now() + 4 * 86400000).toISOString()],

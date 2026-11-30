@@ -567,6 +567,17 @@
 
   // MARK: Användare
 
+  // Inloggningssätt. Apples dolda relay-adresser (…@privaterelay.appleid.com) visas inte,
+  // de säger inget och är för långa för raden. Riktig e-post visas där den finns.
+  const providerName = (p) => (p === "apple" ? "Apple" : p === "google" ? "Google" : p === "email" ? "E-post" : p || "");
+  const realEmail = (u) => (u.email && !/@privaterelay\.appleid\.com$/i.test(u.email) ? u.email : "");
+  function loginLine(u) {
+    const p = providerName(u.provider);
+    const label = p === "E-post" ? "E\u2011postinloggning" : p ? `${p}\u2011inloggning` : "";
+    const mail = realEmail(u);
+    return [label, mail].filter(Boolean).map((x) => ` · ${esc(x)}`).join("");
+  }
+
   async function renderUsers() {
     loading("users");
     state.users = (await api("users")).users;
@@ -591,8 +602,8 @@
           <thead><tr><th>Användare</th><th>Inloggning</th><th>Ålder</th><th>Skiddagar</th><th>Senast aktiv</th><th>Status</th><th></th></tr></thead>
           <tbody>${shown.map((u) => `
             <tr class="clickable" data-id="${esc(u.id)}">
-              <td><div class="cell-user">${avatar(u.name, u.avatar)}<div>${esc(u.name)}<div class="email">${esc(u.email || "")}</div></div></div></td>
-              <td>${u.provider === "google" ? "Google" : u.provider === "apple" ? "Apple" : esc(u.provider || "")}</td>
+              <td><div class="cell-user">${avatar(u.name, u.avatar)}<div>${esc(u.name)}<div class="email">${esc(realEmail(u) || "")}</div></div></div></td>
+              <td>${esc(providerName(u.provider))}</td>
               <td>${u.age} år</td>
               <td>${u.days}</td>
               <td class="muted">${lastActive(u.last_active_at)}</td>
@@ -642,7 +653,7 @@
         ${avatar(u.name, u.avatar, "xl")}
         <div class="grow">
           <h1 class="display">${esc(u.name)} ${isSusp ? `<span class="tag dot suspended">Avstängd${forever(u.suspended_until) ? "" : ` till ${day(u.suspended_until)}`}</span>` : '<span class="tag dot active">Aktiv</span>'}<span class="tag info">Ålder 15+ bekräftad</span></h1>
-          <div class="muted" style="margin-top:6px">${u.age} år · medlem sedan ${day(u.created_at)} ${new Date(u.created_at).getFullYear()} · senast aktiv ${lastActive(u.last_active_at)}${u.home_town ? ` · hemort ${esc(u.home_town)}` : ""}${u.email ? ` · ${esc(u.email)}` : ""}</div>
+          <div class="muted meta-line" style="margin-top:6px">${u.age} år · medlem sedan ${day(u.created_at)} ${new Date(u.created_at).getFullYear()} · senast aktiv ${lastActive(u.last_active_at)}${u.home_town ? ` · hemort ${esc(u.home_town)}` : ""}${loginLine(u)}</div>
           ${isSusp && u.suspended_reason ? `<div class="muted" style="margin-top:4px">Skäl: ${esc(u.suspended_reason)}</div>` : ""}
         </div>
         <div class="btns">
