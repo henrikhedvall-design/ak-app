@@ -251,17 +251,19 @@
 
   // MARK: Ärende
 
-  async function renderCase(key) {
-    loading("queue");
+  // fromUser: åket öppnat från användarens sida (Senaste åk), inte från granskningskön.
+  async function renderCase(key, fromUser = false) {
+    const nav = fromUser ? "users" : "queue";
+    loading(nav);
     if (!state.queue.length) { try { state.queue = (await api("queue")).rows; } catch (_) { /* inget */ } }
     let c;
     try { c = await api("case", { key }); } catch (e) {
-      shell("queue", `<div class="crumbs"><a href="#/">‹ Granskningskö</a></div><div class="card empty">${esc(e.message)}</div>`);
+      shell(nav, `<div class="crumbs">${fromUser ? '<a href="#/anvandare">‹ Användare</a>' : '<a href="#/">‹ Granskningskö</a>'}</div><div class="card empty">${esc(e.message)}</div>`);
       return;
     }
     const e = c.event, u = c.user, r = c.report;
     const idx = state.queue.findIndex((q) => q.key === key);
-    const next = state.queue[idx + 1] || state.queue.find((q) => q.key !== key);
+    const next = fromUser ? null : state.queue[idx + 1] || state.queue.find((q) => q.key !== key);
     const caseNo = r ? r.case_no : e?.case_no;
     const queueRow = state.queue.find((q) => q.key === key);
     const title = r && r.kind === "avatar" ? "Profilbild" : r && r.kind === "media" ? `${c.media[0]?.kind === "photo" ? "Foto" : "Video"}${e ? ` · ${e.title}` : ""}` : e?.title;
@@ -280,7 +282,7 @@
       </div>` : "";
 
     const mapCard = e && e.lat != null ? `
-      <div class="card"><div class="label">Karta</div><div class="map" id="map"></div>
+      <div class="card map-card"><div class="label">Karta<button class="map-size" id="map-size" type="button">Större karta</button></div><div class="map" id="map"></div>
       <div class="map-note">${esc(`${e.title} i ${e.resort_name} kl ${time(e.time)}. Linjen är spåret från hela skiddagen.`)}</div></div>` : "";
 
     const mediaCard = media ? `
@@ -298,7 +300,14 @@
       </div>` : "";
 
     let decision;
-    if (!r || r.kind === "event") {
+    if (fromUser && e && !r && ["approved", "rejected", "removed"].includes(e.status)) {
+      // Redan avgjort: godkända åk kan tas bort från topplistan, avvisade är klara.
+      decision = `
+        ${e.status === "approved" ? '<button class="btn btn-red-soft big-btn" id="remove-record">Ta bort från topplistan</button>' : `<div class="muted">${e.status === "rejected" ? "Åket är avvisat." : "Åket är borttaget från topplistan."}${e.decision_reason ? ` Skäl: ${esc(e.decision_reason)}` : ""}</div>`}
+        <hr>
+        ${media && media.kind === "video" ? '<button class="btn btn-outline" id="remove-media">Ta bort video</button>' : media ? '<button class="btn btn-outline" id="remove-media">Ta bort foto</button>' : ""}
+        <button class="btn btn-red-soft" id="suspend">Stäng av användare</button>`;
+    } else if (!r || r.kind === "event") {
       decision = `
         <button class="btn btn-green" id="approve">Godkänn</button>
         <button class="btn btn-red-soft big-btn" id="reject">Avvisa</button>
@@ -313,8 +322,11 @@
         <button class="btn btn-red-soft" id="suspend">Stäng av användare</button>`;
     }
 
-    shell("queue", `
-      <div class="crumbs"><a href="#/">‹ Granskningskö</a><span>/</span><span>Ärende #${esc(caseNo)}</span><span class="spacer"></span>
+    const crumbs = fromUser
+      ? `<a href="#/anvandare">‹ Användare</a><span>/</span><a href="#/anvandare/${esc(u?.id)}">${esc(u?.name || "")}</a><span>/</span><span>${esc(e ? `${e.board} ${e.value_text}` : "Åk")}</span>`
+      : `<a href="#/">‹ Granskningskö</a><span>/</span><span>Ärende #${esc(caseNo)}</span>`;
+    shell(nav, `
+      <div class="crumbs">${crumbs}<span class="spacer"></span>
         ${next ? `<a class="btn btn-outline btn-small" href="#/arende/${esc(next.key)}">Nästa ›</a>` : ""}</div>
       <div class="case-head"><h1 class="display">${esc(title)}</h1>${status ? tag(status) : ""}${signal ? `<span class="tag neutral">${esc(signal)}</span>` : ""}</div>
       <div class="case-meta">${avatar(u?.name, u?.avatar)}<strong><a href="#/anvandare/${esc(u?.id)}" style="color:inherit">${esc(u?.name || "")}</a></strong>
@@ -332,7 +344,7 @@
       </div>`);
 
     if (e && e.lat != null) drawMap(e);
-    const done = afterDecision(key);
+    const done = fromUser ? async () => { await refreshCount(); renderCase(key, true); } : afterDecision(key);
     const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
     bind("approve", async () => {
       try { await api("approve", { event_id: e.id }); toast("Godkänt"); await done(); } catch (err) { toast(err.message); }
@@ -345,7 +357,7 @@
       title: media?.kind === "photo" ? "Ta bort fotot?" : "Ta bort videon?",
       text: `${firstName(u?.name)} får en notis om att den tagits bort. Själva åket ligger kvar.`,
       confirm: "Ta bort",
-      action: async () => { await api("remove_media", { media_id: media.id }); toast("Borttaget"); if (r) await done(); else renderCase(key); },
+      action: async () => { await api("remove_media", { media_id: media.id }); toast("Borttaget"); if (r) await done(); else renderCase(key, fromUser); },
     }));
     bind("remove-avatar", () => confirmDialog({
       title: "Ta bort profilbilden?",
@@ -353,7 +365,8 @@
       confirm: "Ta bort",
       action: async () => { await api("remove_avatar", { user_id: u.id }); toast("Profilbilden borttagen"); await done(); },
     }));
-    bind("suspend", () => suspendDialog(u, () => renderCase(key)));
+    bind("remove-record", () => removeRecordDialog(u, [{ id: e.id, text: e.value_text, category: e.category, resort: e.resort_name }], done));
+    bind("suspend", () => suspendDialog(u, () => renderCase(key, fromUser)));
   }
 
   const firstName = (name) => String(name || "").split(" ")[0];
@@ -371,7 +384,8 @@
 
   function drawMap(e) {
     if (!window.L) return;
-    const map = L.map("map", { zoomControl: false, attributionControl: true }).setView([e.lat, e.lon], 15);
+    // Zooma med + och −, scrollhjulet eller nyp, och dra för att flytta.
+    const map = L.map("map", { zoomControl: true, scrollWheelZoom: true, touchZoom: true, attributionControl: true }).setView([e.lat, e.lon], 15);
     // Samma vinterkarta som i appen (MapTiler Winter, bygger på OpenStreetMap).
     L.tileLayer("https://api.maptiler.com/maps/winter-v2/256/{z}/{x}/{y}@2x.png?key=28L7vi5wrSn8AXfjd9ez", {
       maxZoom: 18,
@@ -383,6 +397,14 @@
     const color = { speed: "#FF5B3A", jump: "#20B4F0", rotation: "#8D6BFF" }[e.category] || "#2D5BFF";
     L.circleMarker([e.lat, e.lon], { radius: 10, color: "#fff", weight: 3, fillColor: color, fillOpacity: 1 })
       .addTo(map).bindTooltip(e.value_text, { permanent: true, direction: "right", offset: [12, 0] });
+    const size = document.getElementById("map-size");
+    if (size) size.onclick = () => {
+      const card = size.closest(".map-card");
+      const big = card.classList.toggle("big");
+      size.textContent = big ? "Mindre karta" : "Större karta";
+      map.invalidateSize();
+      map.setView([e.lat, e.lon], map.getZoom());
+    };
   }
 
   // MARK: Dialoger
@@ -612,7 +634,8 @@
       return `<div class="pb ${c}"><div class="top"><span class="ttl ${catClass(c)}">${title}</span>${tag(b.status)}</div>
         <div class="v">${esc(v)}<small class="${catClass(c)}">${unit}</small></div><div class="where">${esc(est)}${esc(b.resort_name || "")} · ${day(b.time)}</div></div>`;
     };
-    const cell = (x) => (x ? esc(x.text) : "–");
+    // Varje värde länkar till åket; klick på raden i övrigt öppnar dagens första åk.
+    const cell = (x) => (x ? `<a class="run-link" href="#/ak/${esc(x.id)}">${esc(x.text)}</a>` : "–");
     shell("users", `
       <div class="crumbs"><a href="#/anvandare">‹ Användare</a><span>/</span><span>${esc(u.name)}</span></div>
       <div class="card profile-card">
@@ -638,7 +661,8 @@
             <thead><tr><th>Dag</th><th>Skidort</th><th>Fart</th><th>Lufttid</th><th>Rotation</th><th>Media</th><th style="text-align:right">Status</th></tr></thead>
             <tbody>${u.days.map((d) => {
               const approved = ["speed", "jump", "rotation"].map((c) => d[c] && d[c].status === "approved" ? { ...d[c], category: c, resort: d.resort_name } : null).filter(Boolean);
-              return `<tr>
+              const first = d.speed || d.jump || d.rotation;
+              return `<tr${first ? ` class="clickable" data-run="${esc(first.id)}"` : ""}>
                 <td><b>${longDay(d.date)}</b></td><td><b>${esc(d.resort_name)}</b></td>
                 <td>${cell(d.speed)}</td><td>${cell(d.jump)}</td><td>${cell(d.rotation)}</td><td>${d.media}</td>
                 <td><div class="actions">${tag(d.status)}${approved.length ? `<button class="btn btn-red-soft btn-small" data-remove="${esc(d.id)}">Ta bort</button>` : ""}</div></td>
@@ -664,6 +688,10 @@
       action: async () => { await api("unsuspend", { user_id: u.id }); toast("Avstängningen hävd"); reload(); },
     });
     document.getElementById("delete").onclick = () => deleteUserDialog(u, async () => { location.hash = "#/anvandare"; });
+    root.querySelectorAll("tr[data-run]").forEach((tr) => (tr.onclick = (ev) => {
+      if (ev.target.closest("button, a")) return;
+      location.hash = `#/ak/${tr.dataset.run}`;
+    }));
     root.querySelectorAll("[data-remove]").forEach((b) => (b.onclick = () => {
       const d = u.days.find((x) => x.id === b.dataset.remove);
       const records = ["speed", "jump", "rotation"].map((c) => d[c] && d[c].status === "approved" ? { ...d[c], category: c, resort: d.resort_name } : null).filter(Boolean);
@@ -680,6 +708,7 @@
       if (h.startsWith("arende/")) await renderCase(h.slice("arende/".length));
       else if (h === "anvandare") await renderUsers();
       else if (h.startsWith("anvandare/")) await renderUser(h.slice("anvandare/".length));
+      else if (h.startsWith("ak/")) await renderCase(`e/${h.slice("ak/".length)}`, true);
       else await renderQueue();
       refreshCount().then(() => {
         const c = root.querySelector(".nav .count");
