@@ -224,6 +224,7 @@ tr.clickable:hover td { background: #FAFBFE; }
 .value-card .check { margin-top: 8px; font-size: 13px; line-height: 1.45; }
 .value-card .check.warn { color: var(--review-ink); }
 .value-card .check.ok { color: var(--approved-ink); }
+.value-card .check.none { color: var(--ink-muted); }
 .checks { list-style: none; padding: 0; margin: 12px 0 0; font-size: 13px; display: grid; gap: 4px; }
 .checks li::before { content: "✓ "; color: var(--approved); font-weight: 700; }
 .checks li.bad::before { content: "✗ "; color: var(--rejected); }
