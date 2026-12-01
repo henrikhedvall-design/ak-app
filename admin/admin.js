@@ -277,7 +277,7 @@
         <div><span class="big">${esc(e.value_text.replace(/ (s|km\/h)$/, ""))}</span><span class="big-unit ${catClass(e.category)}">${esc((e.value_text.match(/ (s|km\/h)$/) || ["", ""])[1])}</span></div>
         ${e.category === "jump" ? `<div class="est">${esc(estimate(e))}</div>` : ""}
         <div class="line">${esc([e.previous_first ? `Tidigare 1:a i ${e.resort_name}: ${e.previous_first.value_text}` : null, e.previous_pb ? `${firstName(u?.name)}s PB före detta: ${e.previous_pb}` : `Första åket i kategorin`, e.under_18 ? "Under 18 när åket kördes: syns inte på fartlistan" : null].filter(Boolean).join(" · "))}</div>
-        ${e.checks.length ? `<div class="check ${e.checks.every((x) => x.ok) ? "ok" : "warn"}">${esc(e.checks_summary)} ${e.checks.filter((x) => !x.ok).map((x) => esc(x.text)).join(". ")}${e.status === "under_review" && e.checks.slice(0, 4).every((x) => x.ok) ? ", därför granskas det." : ""}</div>` : '<div class="check none">Fuskkontroll: inte körd</div>'}
+        ${e.checks.length ? `<div class="check ${e.checks.every((x) => x.ok) ? "ok" : "warn"}">${esc(e.checks_summary)} ${e.checks.filter((x) => !x.ok).map((x) => esc(x.text)).join(". ")}${e.status === "under_review" && e.checks.slice(0, 4).every((x) => x.ok) ? ", därför granskas det." : ""}</div>` : '<div class="check none">Inlagt direkt, inte fuskkontrollerat</div>'}
         <ul class="checks">${e.checks.map((x) => `<li class="${x.ok ? "" : "bad"}">${esc(x.name)}: ${esc(x.text)}</li>`).join("")}</ul>
       </div>` : "";
 
