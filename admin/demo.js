@@ -67,7 +67,7 @@
       bests: {
         speed: { id: "s1", value: 92, value_text: "92,4 km/h", status: "approved", resort_name: "Åre", time: d(2) },
         jump: { id: "j1", value: 1.8, value_text: "1,84 s", status: "under_review", airtime: 1.8, jump_drop: 3.2, resort_name: "Åre", time: d(2) },
-        rotation: { id: "r1", value: 720, value_text: "volt + 180", status: "approved", resort_name: "Åre", time: d(2) },
+        rotation: { id: "r1", value: 540, value_text: "540°", status: "approved", resort_name: "Åre", time: d(2) },
       },
       days: [
         { id: "d1", date: d(2), resort_name: "Åre", speed: { id: "s1", text: "92,4 km/h", status: "approved" }, jump: { id: "j1", text: "1,84 s", status: "under_review" }, rotation: { id: "r1", text: "720°", status: "approved" }, media: 3, status: "under_review" },
