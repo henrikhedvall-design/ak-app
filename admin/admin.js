@@ -400,7 +400,7 @@
     const size = document.getElementById("map-size");
     if (size) size.onclick = () => {
       const card = size.closest(".map-card");
-      const big = card.classList.toggle("big");
+      const big = card.classList.toggle("expanded");
       size.textContent = big ? "Mindre karta" : "Större karta";
       map.invalidateSize();
       map.setView([e.lat, e.lon], map.getZoom());

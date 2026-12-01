@@ -234,10 +234,12 @@ tr.clickable:hover td { background: #FAFBFE; }
   font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none;
 }
 .map-size:hover { background: var(--line); }
-.case-grid .map-card.big { grid-column: 1 / span 2; }
-.map-card.big .map { height: 480px; }
+.case-grid .map-card.expanded { grid-column: 1 / span 2; }
+.map-card.expanded .map { height: 480px; }
 .map .leaflet-control-zoom { border: 0; box-shadow: 0 2px 8px rgba(11, 21, 51, 0.15); border-radius: 12px; overflow: hidden; }
 .map .leaflet-control-zoom a { color: var(--ink); width: 34px; height: 34px; line-height: 34px; }
+/* Värdet vid kartnålen: samma typsnitt som resten av admin, inget ärvt teckenavstånd. */
+.map .leaflet-tooltip { font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: normal; color: var(--ink); padding: 4px 8px; border-radius: 8px; border: 0; box-shadow: 0 2px 8px rgba(11, 21, 51, 0.15); }
 .run-link { white-space: nowrap; color: inherit; text-decoration: none; border-bottom: 1.5px solid var(--line); }
 .run-link:hover { color: var(--glacier); border-bottom-color: currentColor; }
 .map-note { color: var(--ink-muted); font-size: 13px; margin-top: 12px; line-height: 1.45; }
@@ -390,6 +392,6 @@ tr.clickable:hover td { background: #FAFBFE; }
   .users-table td:nth-child(5)::before { content: "Senast aktiv "; }
   .users-table td:nth-child(2), .users-table td:nth-child(3), .users-table td:nth-child(4), .users-table td:nth-child(7) { display: none; }
   .case-grid, .pb-grid { grid-template-columns: 1fr; }
-  .case-grid .span2, .case-grid .map-card.big { grid-column: auto; }
+  .case-grid .span2, .case-grid .map-card.expanded { grid-column: auto; }
   .profile-card { flex-wrap: wrap; }
 }
