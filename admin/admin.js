@@ -145,11 +145,11 @@
         <aside class="sidebar">
           <div class="logo"><span class="sticker">Åk!</span><span class="logo-text">Admin</span></div>
           <nav class="nav">
-            <a href="#/" class="${active === "queue" ? "on" : ""}">Granskningskö <span class="count">${me.queue ?? 0}</span></a>
+            <a href="#/" class="${active === "queue" ? "on" : ""}">Granskningskö <span class="count" data-n="${me.queue ?? 0}">${me.queue ?? 0}</span></a>
             <a href="#/anvandare" class="${active === "users" ? "on" : ""}">Användare</a>
           </nav>
           <div class="me" id="me">
-            <button class="me-toggle" id="me-toggle" aria-label="Konto">${avatar(me.name, null, "lime")}</button>
+            <button class="me-toggle" id="me-toggle" aria-label="Konto">${avatar(me.name, null)}</button>
             <div class="me-menu">
               <div class="who"><div>${esc(me.name || "")}</div><div>Admin</div></div>
               <button class="btn" id="signout">Logga ut</button>
