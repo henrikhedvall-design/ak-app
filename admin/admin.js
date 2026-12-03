@@ -382,6 +382,22 @@
     return parts.join(" · ");
   }
 
+  function trackSegments(track) {
+    const segments = [];
+    let current = [];
+    let prev = null;
+    for (const p of track) {
+      if (prev && L.latLng(prev).distanceTo(L.latLng(p)) > 200) {
+        if (current.length > 1) segments.push(current);
+        current = [];
+      }
+      current.push(p);
+      prev = p;
+    }
+    if (current.length > 1) segments.push(current);
+    return segments;
+  }
+
   function drawMap(e) {
     if (!window.L) return;
     // Zooma med + och −, scrollhjulet eller nyp, och dra för att flytta.
@@ -392,7 +408,9 @@
       attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">© MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>',
     }).addTo(map);
     if (Array.isArray(e.track) && e.track.length > 1) {
-      L.polyline(e.track, { color: "#0B1533", weight: 3, opacity: 0.8 }).addTo(map);
+      // En linje per åk: där punkterna ligger mer än 200 m isär börjar ett nytt åk, så att liften
+      // mellan åken inte ritas (samma regel som appen, mapSegments).
+      L.polyline(trackSegments(e.track), { color: "#0B1533", weight: 3, opacity: 0.8 }).addTo(map);
     }
     const color = { speed: "#FF5B3A", jump: "#20B4F0", rotation: "#8D6BFF" }[e.category] || "#2D5BFF";
     L.circleMarker([e.lat, e.lon], { radius: 10, color: "#fff", weight: 3, fillColor: color, fillOpacity: 1 })
