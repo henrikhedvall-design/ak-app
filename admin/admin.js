@@ -220,27 +220,48 @@
       if (e.target.closest("button, a")) return;
       location.hash = `#/arende/${tr.dataset.key}`;
     }));
-    root.querySelectorAll("[data-ok]").forEach((b) => (b.onclick = () => quickDecision(b.dataset.ok, true)));
-    root.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => quickDecision(b.dataset.no, false)));
+    root.querySelectorAll("[data-ok]").forEach((b) => (b.onclick = () => quickDecision(b.dataset.ok, true, b)));
+    root.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => quickDecision(b.dataset.no, false, b)));
   }
 
-  async function quickDecision(key, ok) {
+  // Feedback i kön (4 dec): knappen snurrar medan servern jobbar, sedan blir raden grön (eller röd)
+  // med bock och text och glider bort.
+  const queueRow = (key) => root.querySelector(`tr[data-key="${CSS.escape(key)}"]`);
+  function setBusy(btn, on) {
+    if (!btn) return;
+    btn.classList.toggle("busy", on);
+    btn.closest(".actions, .decision")?.querySelectorAll("button").forEach((b) => (b.disabled = on));
+  }
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function slideOut(key, ok, text) {
+    const tr = queueRow(key);
+    if (!tr) return;
+    tr.classList.add("done", ok ? "ok" : "no");
+    const cell = tr.querySelector(".actions");
+    if (cell) cell.innerHTML = `<span class="done-label">${ok ? icons.ok : icons.no}${esc(text)}</span>`;
+    await pause(650);
+    tr.classList.add("leaving");
+    await pause(300);
+  }
+
+  async function quickDecision(key, ok, btn) {
     const row = state.queue.find((r) => r.key === key);
-    if (!row) return;
+    if (!row || btn?.classList.contains("busy")) return;
+    setBusy(btn, true);
     try {
       if (row.type === "record") {
         const id = key.slice(2);
-        if (ok) { await api("approve", { event_id: id }); toast("Godkänt"); }
-        else return rejectDialog({ id, title: `${row.board} ${row.value}`, category: row.category, value: row.value, place: row.place, user: row.name }, afterDecision(key));
+        if (ok) { await api("approve", { event_id: id }); await slideOut(key, true, "Godkänt"); }
+        else { setBusy(btn, false); return rejectDialog({ id, title: `${row.board} ${row.value}`, category: row.category, value: row.value, place: row.place, user: row.name }, async () => { await slideOut(key, false, "Avvisat"); await afterDecision(key)(); }); }
       } else {
         const [, kind, id] = key.split("/");
-        if (ok) { await api("keep", { key }); toast("Inget fel, syns igen"); }
-        else if (kind === "media") { await api("remove_media", { media_id: id }); toast("Borttaget"); }
-        else if (kind === "avatar") { await api("remove_avatar", { user_id: id }); toast("Profilbilden borttagen"); }
-        else return rejectDialog({ id, title: row.value, category: row.category, value: row.value, place: row.place, user: row.name }, afterDecision(key));
+        if (ok) { await api("keep", { key }); await slideOut(key, true, "Inget fel"); }
+        else if (kind === "media") { await api("remove_media", { media_id: id }); await slideOut(key, false, "Borttaget"); }
+        else if (kind === "avatar") { await api("remove_avatar", { user_id: id }); await slideOut(key, false, "Borttagen"); }
+        else { setBusy(btn, false); return rejectDialog({ id, title: row.value, category: row.category, value: row.value, place: row.place, user: row.name }, async () => { await slideOut(key, false, "Borttaget"); await afterDecision(key)(); }); }
       }
       await afterDecision(key)();
-    } catch (e) { toast(e.message); }
+    } catch (e) { setBusy(btn, false); toast(e.message); }
   }
 
   const afterDecision = (key) => async () => {
@@ -349,8 +370,14 @@
     if (e && e.lat != null) drawMap(e);
     const done = fromUser ? async () => { await refreshCount(); renderCase(key, true); } : afterDecision(key);
     const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
-    bind("approve", async () => {
-      try { await api("approve", { event_id: e.id }); toast("Godkänt"); await done(); } catch (err) { toast(err.message); }
+    bind("approve", async (ev) => {
+      const btn = ev.currentTarget;
+      setBusy(btn, true);
+      try {
+        await api("approve", { event_id: e.id });
+        btn.classList.remove("busy"); btn.classList.add("done-btn"); btn.innerHTML = `${icons.ok}Godkänt`;
+        await pause(700); await done();
+      } catch (err) { setBusy(btn, false); toast(err.message); }
     });
     bind("reject", () => rejectDialog({ id: e.id, title: e.title, category: e.category, value: e.value_text, place: e.resort_name, user: u?.name }, done));
     bind("keep", async () => {

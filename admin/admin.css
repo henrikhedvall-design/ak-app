@@ -95,6 +95,31 @@ a { color: var(--glacier); text-decoration: none; }
 .icon-btn.ok { background: var(--approved-light); color: var(--approved); }
 .icon-btn.no { background: var(--rejected-light); color: var(--rejected); }
 .icon-btn svg { width: 18px; height: 18px; }
+.icon-btn, .btn { transition: transform .12s ease, background .2s ease; cursor: pointer; }
+.icon-btn:active:not(:disabled), .btn:active:not(:disabled) { transform: scale(0.9); }
+.icon-btn:disabled { cursor: default; }
+.icon-btn:disabled:not(.busy) { opacity: 0.4; }
+/* Snurra medan servern jobbar */
+.btn.busy, .icon-btn.busy { position: relative; color: transparent !important; opacity: 1; }
+.btn.busy::after, .icon-btn.busy::after {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%;
+  border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite;
+}
+.icon-btn.ok.busy::after { border-color: var(--approved); border-right-color: transparent; }
+.icon-btn.no.busy::after { border-color: var(--rejected); border-right-color: transparent; }
+.btn-green.busy::after { border-color: #fff; border-right-color: transparent; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn.done-btn svg { width: 18px; height: 18px; }
+/* Klart: raden blir grön/röd med bock och glider bort */
+tr.done, tr.done td { transition: background .25s ease; }
+tr.done.ok, tr.done.ok td { background: var(--approved-light) !important; }
+tr.done.no, tr.done.no td { background: var(--rejected-light) !important; }
+tr.leaving { opacity: 0; transform: translateX(32px); transition: opacity .3s ease, transform .3s ease; }
+.done-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; white-space: nowrap; animation: pop .25s ease; }
+tr.done.ok .done-label { color: var(--approved); }
+tr.done.no .done-label { color: var(--rejected); }
+.done-label svg { width: 20px; height: 20px; }
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* MARK: Ram */
 .shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; background: linear-gradient(to right, var(--surface) 240px, var(--bg) 240px); }
