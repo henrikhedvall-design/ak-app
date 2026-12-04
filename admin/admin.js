@@ -172,6 +172,9 @@
 
   // MARK: Granskningskö
 
+  // Äldre väntande rekord från samma åkare i samma gren döljs i kön och godkänns med det senaste.
+  const olderText = (n) => n ? `+${n} äldre godkänns med` : "";
+
   async function renderQueue() {
     loading("queue");
     const { rows } = await api("queue");
@@ -199,7 +202,7 @@
               <td><span class="tag ${r.type}">${r.type === "record" ? "Rekord" : "Rapporterat"}</span></td>
               <td><div class="cell-user">${avatar(r.name)}${esc(r.name)}</div></td>
               <td><div class="value">${esc(r.value)}</div>${r.board ? `<div class="board ${catClass(r.category)}">${esc(r.board)}</div>` : ""}</td>
-              <td><div class="signal">${esc(r.signal)}</div><div class="muted">${esc([r.place, time(r.time)].filter(Boolean).join(" · "))}</div></td>
+              <td><div class="signal">${esc(r.signal)}</div><div class="muted">${esc([r.place, time(r.time), olderText(r.older)].filter(Boolean).join(" · "))}</div></td>
               <td>${tag(r.status)}</td>
               <td class="muted">${waited(r.since)}</td>
               <td><div class="actions">
@@ -328,7 +331,7 @@
     shell(nav, `
       <div class="crumbs">${crumbs}<span class="spacer"></span>
         ${next ? `<a class="btn btn-outline btn-small" href="#/arende/${esc(next.key)}">Nästa ›</a>` : ""}</div>
-      <div class="case-head"><h1 class="display">${esc(title)}</h1>${status ? tag(status) : ""}${signal ? `<span class="tag neutral">${esc(signal)}</span>` : ""}</div>
+      <div class="case-head"><h1 class="display">${esc(title)}</h1>${status ? tag(status) : ""}${signal ? `<span class="tag neutral">${esc(signal)}</span>` : ""}${queueRow?.older ? `<span class="tag neutral">${esc(olderText(queueRow.older))}</span>` : ""}</div>
       <div class="case-meta">${avatar(u?.name, u?.avatar)}<strong><a href="#/anvandare/${esc(u?.id)}" style="color:inherit">${esc(u?.name || "")}</a></strong>
         ${e ? `<span class="meta-sep">·</span><span class="meta-text">${esc(e.resort_name)} · ${longDay(e.time)} ${time(e.time)} · inskickat ${sinceText(e.created_at)}</span>` : ""}</div>
       <div class="case-grid">
