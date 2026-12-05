@@ -404,9 +404,8 @@
   function estimate(e) {
     const t = e.airtime || e.value;
     const g = 9.81;
-    const d = Math.min(Math.max(e.jump_drop || 0, 0), (g * t * t) / 2);
-    const v = (g * t * t / 2 - d) / t;
-    const h = (v * v) / (2 * g) + d;
+    // Som appen (Scoring.height): högsta punkten över linjen mellan upphopp och landning.
+    const h = (g * t * t) / 8;
     const parts = [`ca ${h.toFixed(1).replace(".", ",")} m högt`];
     if (e.takeoff_speed_kmh) parts.push(`ca ${Math.round((e.takeoff_speed_kmh / 3.6) * t)} m långt`);
     return parts.join(" · ");
