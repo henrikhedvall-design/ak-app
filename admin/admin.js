@@ -722,7 +722,7 @@
               const approved = ["speed", "jump", "rotation"].map((c) => d[c] && d[c].status === "approved" ? { ...d[c], category: c, resort: d.resort_name } : null).filter(Boolean);
               const first = d.speed || d.jump || d.rotation;
               return `<tr${first ? ` class="clickable" data-run="${esc(first.id)}"` : ""}>
-                <td style="white-space:nowrap"><b>${longDay(d.date)}</b></td><td><b>${esc(d.resort_name)}</b></td>
+                <td style="white-space:nowrap"><b>${day(d.date)}</b></td><td><b>${esc(d.resort_name)}</b></td>
                 <td>${cell(d.speed)}</td><td>${cell(d.jump)}</td><td>${cell(d.rotation)}</td><td>${d.media}</td>
                 <td><div class="actions">${tag(d.status)}${approved.length ? `<button class="btn btn-red-soft btn-small" data-remove="${esc(d.id)}">Ta bort</button>` : ""}</div></td>
               </tr>`;
