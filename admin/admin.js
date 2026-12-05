@@ -275,7 +275,7 @@
 
   // MARK: Ärende
 
-  // fromUser: åket öppnat från användarens sida (Senaste åk), inte från granskningskön.
+  // fromUser: åket öppnat från användarens sida (Senaste dagar), inte från granskningskön.
   async function renderCase(key, fromUser = false) {
     const nav = fromUser ? "users" : "queue";
     loading(nav);
@@ -713,7 +713,7 @@
       <div class="private-note"><span class="tag private">Privat</span>Krasch-g är privat för användaren och visas inte här.</div>
       <div class="user-grid">
         <div class="table-card">
-          <div class="label" style="padding:18px 16px 0">Senaste åk</div>
+          <div class="label" style="padding:18px 16px 0">Senaste dagar</div>
           <div class="table-wrap">
           ${u.days.length === 0 ? '<div class="empty">Inga skiddagar än.</div>' : `
           <table>
@@ -722,7 +722,7 @@
               const approved = ["speed", "jump", "rotation"].map((c) => d[c] && d[c].status === "approved" ? { ...d[c], category: c, resort: d.resort_name } : null).filter(Boolean);
               const first = d.speed || d.jump || d.rotation;
               return `<tr${first ? ` class="clickable" data-run="${esc(first.id)}"` : ""}>
-                <td><b>${longDay(d.date)}</b></td><td><b>${esc(d.resort_name)}</b></td>
+                <td style="white-space:nowrap"><b>${longDay(d.date)}</b></td><td><b>${esc(d.resort_name)}</b></td>
                 <td>${cell(d.speed)}</td><td>${cell(d.jump)}</td><td>${cell(d.rotation)}</td><td>${d.media}</td>
                 <td><div class="actions">${tag(d.status)}${approved.length ? `<button class="btn btn-red-soft btn-small" data-remove="${esc(d.id)}">Ta bort</button>` : ""}</div></td>
               </tr>`;
