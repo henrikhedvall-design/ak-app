@@ -50,7 +50,7 @@
       ],
       checks_summary: row.status === "stopped" ? "Fuskkontroll: 3 av 5 ok." : "Fuskkontroll: 4 av 5 ok.",
       resort_name: row.place, track,
-      previous_first: { name: "Ebba Lund", value_text: "1,68 s" }, previous_pb: "1,13 s",
+      previous_first: { name: "Ebba Lund", value: 1.68, value_text: "1,68 s" }, previous_pb: "1,13 s",
     } : null;
     return {
       report: isReport ? { kind: row.key.split("/")[1], target: row.key.split("/")[2], case_no: row.case_no, user_id: row.user_id,

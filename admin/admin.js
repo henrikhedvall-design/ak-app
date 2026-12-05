@@ -301,7 +301,7 @@
         <div class="label ${catClass(e.category)}">${esc({ speed: "Fart", jump: "Lufttid", rotation: "Rotation" }[e.category] || e.board)}</div>
         <div><span class="big">${esc(e.value_text.replace(/ (s|km\/h)$/, ""))}</span><span class="big-unit ${catClass(e.category)}">${esc((e.value_text.match(/ (s|km\/h)$/) || ["", ""])[1])}</span></div>
         ${e.category === "jump" ? `<div class="est">${esc(estimate(e))}</div>` : ""}
-        <div class="line">${esc([e.previous_first ? `Tidigare 1:a i ${e.resort_name}: ${e.previous_first.value_text}` : null, e.previous_pb ? `${firstName(u?.name)}s PB före detta: ${e.previous_pb}` : `Första åket i kategorin`, e.under_18 ? "Under 18 när åket kördes: syns inte på fartlistan" : null].filter(Boolean).join(" · "))}</div>
+        <div class="line">${esc([firstLine(e), e.previous_pb ? `${firstName(u?.name)}s PB före detta: ${e.previous_pb}` : `Första åket i kategorin`, e.under_18 ? "Under 18 när åket kördes: syns inte på fartlistan" : null].filter(Boolean).join(" · "))}</div>
         ${e.checks.length ? `<div class="check ${e.checks.every((x) => x.ok) ? "ok" : "warn"}">${esc(e.checks_summary)} ${e.checks.filter((x) => !x.ok).map((x) => esc(x.text)).join(". ")}${e.status === "under_review" && e.checks.slice(0, 4).every((x) => x.ok) ? ", därför granskas det." : ""}</div>` : '<div class="check none">Inlagt direkt, inte fuskkontrollerat</div>'}
         <ul class="checks">${e.checks.map((x) => `<li class="${x.ok ? "" : "bad"}">${esc(x.name)}: ${esc(x.text)}</li>`).join("")}</ul>
       </div>` : "";
@@ -430,6 +430,15 @@
     box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="G-kraft under hoppet">${band}
       ${marks.map((m) => `<line class="g-grid" x1="${L}" x2="${W}" y1="${y(m).toFixed(1)}" y2="${y(m).toFixed(1)}"/><text class="g-tick" x="0" y="${(y(m) + 3.5).toFixed(1)}">${m} g</text>`).join("")}
       <polyline class="g-line" points="${t.map((g, i) => `${x(i).toFixed(1)},${y(g).toFixed(1)}`).join(" ")}"/></svg>`;
+  }
+
+  // "Tidigare 1:a" bara när åket slår veckans etta; annars är det bara veckans etta på orten.
+  // Listan är den här veckans, så äldre åk får ingen sådan rad.
+  function firstLine(e) {
+    const f = e.previous_first;
+    if (!f || Date.now() - new Date(e.time).getTime() > 7 * 86400000) return null;
+    const beats = f.value != null && e.value > f.value;
+    return `${beats ? "Tidigare 1:a" : "Veckans 1:a"} i ${e.resort_name}: ${f.value_text}`;
   }
 
   const firstName = (name) => String(name || "").split(" ")[0];
