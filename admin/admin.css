@@ -240,6 +240,13 @@ tr.clickable:hover td { background: #FAFBFE; }
 .case-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .case-head h1 { font-size: 30px; margin: 0; }
 .case-meta { display: flex; align-items: center; gap: 8px; color: var(--ink-muted); margin: 12px 0 24px; flex-wrap: wrap; }
+.day-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: -8px 0 20px; max-width: 520px; }
+.day-tab { display: grid; gap: 2px; padding: 10px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); white-space: nowrap; }
+.day-tab .ttl { color: var(--ink-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.day-tab b { font-size: 15px; font-weight: 700; }
+.day-tab.on { border-color: var(--ink); }
+.day-tab:hover { border-color: var(--ink-muted); }
+.day-tab.on:hover { border-color: var(--ink); }
 .case-meta strong { color: var(--ink); font-weight: 600; }
 /* Långa signaler (t.ex. fuskkontrollen) bryts över flera rader i stället för att klippas. */
 .case-head .tag { white-space: normal; max-width: 100%; line-height: 1.35; border-radius: 12px; }
@@ -318,7 +325,10 @@ tr.clickable:hover td { background: #FAFBFE; }
 .private-note { display: flex; align-items: center; gap: 10px; color: var(--ink-muted); margin: 16px 0; font-size: 13px; }
 .user-grid { display: grid; grid-template-columns: 1fr 330px; gap: 16px; align-items: start; }
 .history { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-size: 13px; }
-.history li { display: grid; grid-template-columns: 12px 56px 1fr; gap: 6px; line-height: 1.4; }
+.history .row { display: grid; grid-template-columns: 12px 56px 1fr auto; gap: 6px; line-height: 1.4; color: inherit; }
+.history a.row { margin: -6px -8px; padding: 6px 8px; border-radius: 10px; }
+.history a.row:hover, .history a.row:active { background: var(--soft); }
+.history .go { color: var(--ink-muted); font-weight: 700; padding-left: 6px; }
 .history .dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; background: var(--rejected); }
 .history .dot.report { background: var(--review); }
 .history .dot.ok { background: var(--approved); }

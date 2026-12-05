@@ -34,6 +34,7 @@
     const isReport = row.type === "report";
     const shown = isReport ? { jump: "1,26 s", speed: "84,8 km/h", rotation: "540°" }[row.category] : row.value;
     const event = row.category ? {
+      day: [{ id: "s1", category: "speed", board: "Fart", text: "92,4 km/h", status: "approved" }, { id: "e-" + row.case_no, category: "jump", board: "Lufttid", text: "1,84 s", status: "under_review" }, { id: "r1", category: "rotation", board: "Rotation", text: "720°", status: "approved" }],
       id: "e-" + row.case_no, case_no: row.case_no, category: row.category, board: row.board,
       title: { jump: "Lufttid", speed: "Fart", rotation: "Rotation" }[row.category] + " " + shown,
       value_text: shown, value: parseFloat(shown.replace(",", ".")), airtime: row.category === "jump" ? 1.8 : 1.1,
@@ -77,14 +78,14 @@
       ],
       moderation: { rejected: 1, reports_against: 2, reports_made: 1 },
       history: [
-        { kind: "decision", text: "Godkänd: Fart 92,4 km/h + 6 äldre.", at: d(2) },
-        { kind: "decision", text: "Godkänd: Rotation 720°.", at: d(2) },
+        { kind: "decision", text: "Godkänd: Fart 92,4 km/h + 6 äldre.", at: d(2), event_id: "s1" },
+        { kind: "decision", text: "Godkänd: Rotation 720°.", at: d(2), event_id: "s1" },
         { kind: "report", text: "Rapport från Maja Ek om lufttid 1,8 s. Ligger i granskningskön.", at: d(2) },
-        { kind: "decision", text: "Godkänd: Fart 79,3 km/h.", at: d(3) },
-        { kind: "decision", text: "Godkänd: Lufttid 0,97 s + 2 äldre.", at: d(3) },
-        { kind: "decision", text: "Godkänd: Fart 64,8 km/h.", at: d(5) },
-        { kind: "decision", text: "Godkänd: Lufttid 1,13 s.", at: d(5) },
-        { kind: "decision", text: "Avvisad: Fart 131,7 km/h. Fart i liften, inte i backen.", at: d(12) },
+        { kind: "decision", text: "Godkänd: Fart 79,3 km/h.", at: d(3), event_id: "s1" },
+        { kind: "decision", text: "Godkänd: Lufttid 0,97 s + 2 äldre.", at: d(3), event_id: "s1" },
+        { kind: "decision", text: "Godkänd: Fart 64,8 km/h.", at: d(5), event_id: "s1" },
+        { kind: "decision", text: "Godkänd: Lufttid 1,13 s.", at: d(5), event_id: "s1" },
+        { kind: "decision", text: "Avvisad: Fart 131,7 km/h. Fart i liften, inte i backen.", at: d(12), event_id: "s1" },
       ],
     };
   }

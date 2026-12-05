@@ -346,6 +346,10 @@
         <button class="btn btn-red-soft" id="suspend">Stäng av användare</button>`;
     }
 
+    // Dagens bästa i varje gren: växla mellan dem utan att gå tillbaka till användaren.
+    const dayTabs = fromUser && e && (e.day || []).length > 1 ? `
+      <div class="day-tabs">${e.day.map((d) => `<a class="day-tab${d.id === e.id ? " on" : ""}" href="#/ak/${esc(d.id)}"><span class="ttl">${esc(d.board)}</span><b>${esc(d.text)}</b></a>`).join("")}</div>` : "";
+
     const crumbs = fromUser
       ? `<a href="#/anvandare">‹ Användare</a><span>/</span><a href="#/anvandare/${esc(u?.id)}">${esc(u?.name || "")}</a><span>/</span><span>${esc(e ? `${e.board} ${e.value_text}` : "Åk")}</span>`
       : `<a href="#/">‹ Granskningskö</a><span>/</span><span>Ärende #${esc(caseNo)}</span>`;
@@ -355,6 +359,7 @@
       <div class="case-head"><h1 class="display">${esc(title)}</h1>${status ? tag(status) : ""}${signal ? `<span class="tag neutral">${esc(signal)}</span>` : ""}${queueRow?.older ? `<span class="tag neutral">${esc(olderText(queueRow.older))}</span>` : ""}</div>
       <div class="case-meta">${avatar(u?.name, u?.avatar)}<strong><a href="#/anvandare/${esc(u?.id)}" style="color:inherit">${esc(u?.name || "")}</a></strong>
         ${e ? `<span class="meta-sep">·</span><span class="meta-text">${esc(e.resort_name)} · ${longDay(e.time)} ${time(e.time)} · inskickat ${sinceText(e.created_at)}</span>` : ""}</div>
+      ${dayTabs}
       <div class="case-grid">
         ${valueCard}${mapCard}${avatarCard}
         <div class="case-side">
@@ -733,7 +738,10 @@
           <div class="label">Moderering</div>
           <div class="stats"><div class="stat red"><b>${u.moderation.rejected}</b><span>avvisade</span></div><div class="stat orange"><b>${u.moderation.reports_against}</b><span>rapporter mot</span></div><div class="stat"><b>${u.moderation.reports_made}</b><span>rapporter gjorda</span></div></div>
           <div style="font-weight:700;margin:18px 0 10px">Tidigare beslut</div>
-          ${u.history.length === 0 ? '<div class="muted">Inga beslut än.</div>' : `<ul class="history">${u.history.map((h, i) => `<li${i >= 5 ? ' class="more" hidden' : ""}><span class="dot ${h.kind === "report" ? "report" : /^Godkänd|hävd/.test(h.text) ? "ok" : ""}"></span><span class="date">${day(h.at)}</span><span>${esc(h.text)}</span></li>`).join("")}</ul>${u.history.length > 5 ? `<button class="history-more" id="history-more">Visa alla (${u.history.length})</button>` : ""}`}
+          ${u.history.length === 0 ? '<div class="muted">Inga beslut än.</div>' : `<ul class="history">${u.history.map((h, i) => {
+            const row = `<span class="dot ${h.kind === "report" ? "report" : /^Godkänd|hävd/.test(h.text) ? "ok" : ""}"></span><span class="date">${day(h.at)}</span><span>${esc(h.text)}</span>`;
+            return `<li${i >= 5 ? ' class="more" hidden' : ""}>${h.event_id ? `<a class="row" href="#/ak/${esc(h.event_id)}">${row}<span class="go">›</span></a>` : `<div class="row">${row}</div>`}</li>`;
+          }).join("")}</ul>${u.history.length > 5 ? `<button class="history-more" id="history-more">Visa alla (${u.history.length})</button>` : ""}`}
         </div>
       </div>`);
 
