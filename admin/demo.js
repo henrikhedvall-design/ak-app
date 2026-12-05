@@ -37,7 +37,7 @@
       id: "e-" + row.case_no, case_no: row.case_no, category: row.category, board: row.board,
       title: { jump: "Lufttid", speed: "Fart", rotation: "Rotation" }[row.category] + " " + shown,
       value_text: shown, value: parseFloat(shown.replace(",", ".")), airtime: row.category === "jump" ? 1.8 : 1.1,
-      jump_drop: 3.2, takeoff_speed_kmh: 38, lat: track[12][0], lon: track[12][1], time: row.time, created_at: row.since,
+      jump_drop: 3.2, takeoff_speed_kmh: 38, day_drop_m: 4280, lat: track[12][0], lon: track[12][1], time: row.time, created_at: row.since,
       status: isReport ? "approved" : row.status, signal: row.signal,
       checks: [
         { name: "Rimligt värde", ok: true, text: "Värdet är rimligt" },
@@ -77,8 +77,14 @@
       ],
       moderation: { rejected: 1, reports_against: 2, reports_made: 1 },
       history: [
-        { kind: "decision", text: "Avvisad: Fart 131,7 km/h. Fart i liften, inte i backen. Av Henrik H.", at: d(12) },
+        { kind: "decision", text: "Godkänd: Fart 92,4 km/h + 6 äldre.", at: d(2) },
+        { kind: "decision", text: "Godkänd: Rotation 720°.", at: d(2) },
         { kind: "report", text: "Rapport från Maja Ek om lufttid 1,8 s. Ligger i granskningskön.", at: d(2) },
+        { kind: "decision", text: "Godkänd: Fart 79,3 km/h.", at: d(3) },
+        { kind: "decision", text: "Godkänd: Lufttid 0,97 s + 2 äldre.", at: d(3) },
+        { kind: "decision", text: "Godkänd: Fart 64,8 km/h.", at: d(5) },
+        { kind: "decision", text: "Godkänd: Lufttid 1,13 s.", at: d(5) },
+        { kind: "decision", text: "Avvisad: Fart 131,7 km/h. Fart i liften, inte i backen.", at: d(12) },
       ],
     };
   }

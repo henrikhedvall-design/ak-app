@@ -307,7 +307,7 @@
 
     const mapCard = e && e.lat != null ? `
       <div class="card map-card"><div class="label">Karta<button class="map-size" id="map-size" type="button">Större karta</button></div><div class="map" id="map"></div>
-      <div class="map-note">${esc(`${e.title} i ${e.resort_name} kl ${time(e.time)}. Linjen är spåret från hela skiddagen.`)}</div></div>` : "";
+      <div class="map-note">${esc(`${e.title} i ${e.resort_name} kl ${time(e.time)}. Kartan visar hela skiddagen.${e.day_drop_m != null ? ` Dagens fallhöjd ${Math.round(e.day_drop_m).toLocaleString("sv-SE")} m.` : ""}`)}</div></div>` : "";
 
     const mediaCard = media ? `
       <div class="card ${e ? "span2" : ""}"><div class="label">${media.kind === "video" ? "Video från åket" : "Foto från åket"}</div>
@@ -734,11 +734,13 @@
           <div class="label">Moderering</div>
           <div class="stats"><div class="stat red"><b>${u.moderation.rejected}</b><span>avvisade</span></div><div class="stat orange"><b>${u.moderation.reports_against}</b><span>rapporter mot</span></div><div class="stat"><b>${u.moderation.reports_made}</b><span>rapporter gjorda</span></div></div>
           <div style="font-weight:700;margin:18px 0 10px">Tidigare beslut</div>
-          ${u.history.length === 0 ? '<div class="muted">Inga beslut än.</div>' : `<ul class="history">${u.history.map((h) => `<li><span class="dot ${h.kind === "report" ? "report" : /^Godkänd|hävd/.test(h.text) ? "ok" : ""}"></span><span class="date">${day(h.at)}</span><span>${esc(h.text)}</span></li>`).join("")}</ul>`}
+          ${u.history.length === 0 ? '<div class="muted">Inga beslut än.</div>' : `<ul class="history">${u.history.map((h, i) => `<li${i >= 5 ? ' class="more" hidden' : ""}><span class="dot ${h.kind === "report" ? "report" : /^Godkänd|hävd/.test(h.text) ? "ok" : ""}"></span><span class="date">${day(h.at)}</span><span>${esc(h.text)}</span></li>`).join("")}</ul>${u.history.length > 5 ? `<button class="history-more" id="history-more">Visa alla (${u.history.length})</button>` : ""}`}
         </div>
       </div>`);
 
     const reload = () => renderUser(id);
+    const hm = document.getElementById("history-more");
+    if (hm) hm.onclick = () => { root.querySelectorAll(".history li.more").forEach((li) => (li.hidden = false)); hm.remove(); };
     const s = document.getElementById("suspend");
     if (s) s.onclick = () => suspendDialog(u, reload);
     const us = document.getElementById("unsuspend");
