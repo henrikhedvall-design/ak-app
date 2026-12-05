@@ -38,6 +38,7 @@
   const forever = (iso) => new Date(iso).getFullYear() > 9000;
   const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
   const dot = (s) => (/[.!?]$/.test(s) ? s : s + ".");
+  const num = (v, decimals) => Number(v).toFixed(decimals).replace(".", ",");
 
   const statusTag = {
     under_review: ["review", "Granskas"],
@@ -309,6 +310,10 @@
       <div class="card map-card"><div class="label">Karta<button class="map-size" id="map-size" type="button">Större karta</button></div><div class="map" id="map"></div>
       <div class="map-note">${esc(`${e.title} i ${e.resort_name} kl ${time(e.time)}. Kartan visar hela skiddagen.${e.day_drop_m != null ? ` Dagens fallhöjd ${Math.round(e.day_drop_m).toLocaleString("sv-SE")} m.` : ""}`)}</div></div>` : "";
 
+    const gCard = e && e.g_trace && e.g_trace.length > 4 ? `
+      <div class="card span2 g-card"><div class="label">G-kraft under hoppet</div><div class="g-chart" id="g-chart"></div>
+      <div class="g-foot"><span>Upphopp</span><span class="c-jump">Lufttid ${esc(num(e.airtime || 0, 2))} s</span><span>Landning ${esc(num(e.landing_g ?? Math.max(...e.g_trace), 1))} g</span></div></div>` : "";
+
     const mediaCard = media ? `
       <div class="card ${e ? "span2" : ""}"><div class="label">${media.kind === "video" ? "Video från åket" : "Foto från åket"}</div>
         <div class="media-box">${media.url ? (media.kind === "video" ? `<video src="${esc(media.url)}" ${media.poster ? `poster="${esc(media.poster)}"` : ""} controls playsinline></video>` : `<img src="${esc(media.url)}" alt="">`) : `<span style="width:56px;height:56px;border-radius:50%;background:#fff;color:#0B1533;display:grid;place-items:center">${icons.play}</span>`}</div>
@@ -361,7 +366,7 @@
         ${e ? `<span class="meta-sep">·</span><span class="meta-text">${esc(e.resort_name)} · ${longDay(e.time)} ${time(e.time)} · inskickat ${sinceText(e.created_at)}</span>` : ""}</div>
       ${dayTabs}
       <div class="case-grid">
-        ${valueCard}${mapCard}${avatarCard}
+        ${valueCard}${mapCard}${gCard}${avatarCard}
         <div class="case-side">
           <div class="card"><div class="label">Beslut</div><div class="decision">${decision}</div></div>
           ${u ? `<div class="card"><div class="label">Användare</div>
@@ -373,6 +378,7 @@
       </div>`);
 
     if (e && e.lat != null) drawMap(e);
+    if (gCard) drawG(e);
     const done = fromUser ? async () => { await refreshCount(); renderCase(key, true); } : afterDecision(key);
     const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
     bind("approve", async (ev) => {
@@ -402,6 +408,28 @@
     }));
     bind("remove-record", () => removeRecordDialog(u, [{ id: e.id, text: e.value_text, category: e.category, resort: e.resort_name }], done));
     bind("suspend", () => suspendDialog(u, () => renderCase(key, fromUser)));
+  }
+
+  // G-kraftskurvan ritas som i appen (GForceChart): blått band där g är lägst under lufttiden, skala minst 4 g.
+  function drawG(e) {
+    const box = document.getElementById("g-chart");
+    if (!box) return;
+    const t = e.g_trace.map(Number), W = Math.max(240, box.clientWidth), H = 150, L = 30, T = 8, B = 8;
+    const top = Math.max(4, Math.ceil(Math.max(...t) / 2) * 2);
+    const marks = top <= 4 ? [0, 1, 2, 4] : [0, 1];
+    if (top > 4) for (let v = 2; v <= top; v += top > 8 ? 4 : 2) marks.push(v);
+    const x = (i) => L + (i / (t.length - 1)) * (W - L), y = (g) => T + (1 - Math.min(g, top) / top) * (H - T - B);
+    // Fritt fall: den bit, lika lång som lufttiden, där summan av g är lägst.
+    let band = "";
+    const n = Math.round((e.airtime || 0) * 25);
+    if (n >= 1 && t.length > n) {
+      let sum = t.slice(0, n).reduce((a, b) => a + b, 0), best = 0, bestSum = sum;
+      for (let i = 1; i <= t.length - n; i++) { sum += t[i + n - 1] - t[i - 1]; if (sum < bestSum - 1e-9) { best = i; bestSum = sum; } }
+      band = `<rect class="g-band" x="${x(best).toFixed(1)}" y="${T}" width="${(x(Math.min(best + n, t.length - 1)) - x(best)).toFixed(1)}" height="${H - T - B}"/>`;
+    }
+    box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="G-kraft under hoppet">${band}
+      ${marks.map((m) => `<line class="g-grid" x1="${L}" x2="${W}" y1="${y(m).toFixed(1)}" y2="${y(m).toFixed(1)}"/><text class="g-tick" x="0" y="${(y(m) + 3.5).toFixed(1)}">${m} g</text>`).join("")}
+      <polyline class="g-line" points="${t.map((g, i) => `${x(i).toFixed(1)},${y(g).toFixed(1)}`).join(" ")}"/></svg>`;
   }
 
   const firstName = (name) => String(name || "").split(" ")[0];

@@ -283,6 +283,14 @@ tr.clickable:hover td { background: #FAFBFE; }
 .map .leaflet-tooltip { font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: normal; color: var(--ink); padding: 4px 8px; border-radius: 8px; border: 0; box-shadow: 0 2px 8px rgba(11, 21, 51, 0.15); }
 .run-link { white-space: nowrap; color: inherit; text-decoration: none; border-bottom: 1.5px solid var(--line); }
 .run-link:hover { color: var(--glacier); border-bottom-color: currentColor; }
+.g-chart { margin-top: 12px; }
+.g-chart svg { display: block; max-width: 100%; }
+.g-band { fill: var(--jump-light); }
+.g-grid { stroke: var(--line); stroke-width: 1; }
+.g-tick { font-size: 10px; fill: var(--ink-muted); }
+.g-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.g-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--ink-muted); }
+.g-foot .c-jump { color: var(--jump); font-weight: 600; }
 .map-note { color: var(--ink-muted); font-size: 13px; margin-top: 12px; line-height: 1.45; }
 .media-box {
   width: 100%; aspect-ratio: 16 / 9; max-height: 380px; border-radius: 16px; overflow: hidden; display: grid; place-items: center;

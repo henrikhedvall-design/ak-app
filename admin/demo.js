@@ -38,7 +38,8 @@
       id: "e-" + row.case_no, case_no: row.case_no, category: row.category, board: row.board,
       title: { jump: "Lufttid", speed: "Fart", rotation: "Rotation" }[row.category] + " " + shown,
       value_text: shown, value: parseFloat(shown.replace(",", ".")), airtime: row.category === "jump" ? 1.8 : 1.1,
-      jump_drop: 3.2, takeoff_speed_kmh: 38, day_drop_m: 4280, lat: track[12][0], lon: track[12][1], time: row.time, created_at: row.since,
+      jump_drop: 3.2, takeoff_speed_kmh: 38,
+      g_trace: row.category === "speed" ? null : [1.1, 0.9, 1.4, 1.2, 0.8, 1.6, 1.3, 1.0, ...Array.from({ length: 45 }, (_, i) => [0.1, 0.05, 0.08, 0.06, 0.07][i % 5]), 5.1, 2.2, 1.4, 0.9, 1.2, 1.0, 1.1], landing_g: 5.1, day_drop_m: 4280, lat: track[12][0], lon: track[12][1], time: row.time, created_at: row.since,
       status: isReport ? "approved" : row.status, signal: row.signal,
       checks: [
         { name: "Rimligt värde", ok: true, text: "Värdet är rimligt" },
