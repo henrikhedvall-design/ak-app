@@ -415,18 +415,26 @@
     const box = document.getElementById("g-chart");
     if (!box) return;
     const t = e.g_trace.map(Number), W = Math.max(240, box.clientWidth), H = 150, L = 30, T = 8, B = 8;
+    // Fritt fall: den bit, lika lång som lufttiden, där summan av g är lägst.
+    let best = -1;
+    const n = Math.round((e.airtime || 0) * 25);
+    if (n >= 1 && t.length > n) {
+      let sum = t.slice(0, n).reduce((a, b) => a + b, 0), bestSum = sum;
+      best = 0;
+      for (let i = 1; i <= t.length - n; i++) { sum += t[i + n - 1] - t[i - 1]; if (sum < bestSum - 1e-9) { best = i; bestSum = sum; } }
+    }
+    // Som i appen: hopp sparade före 7 dec kan sakna landningsstöten i kurvan, så toppen efter landningen
+    // lyfts till landningens g och stämmer med siffran under.
+    if (best >= 0 && e.landing_g != null && best + n < t.length) {
+      let peak = best + n;
+      for (let i = peak; i < t.length; i++) if (t[i] > t[peak]) peak = i;
+      if (t[peak] < e.landing_g) t[peak] = Number(e.landing_g);
+    }
     const top = Math.max(4, Math.ceil(Math.max(...t) / 2) * 2);
     const marks = top <= 4 ? [0, 1, 2, 4] : [0, 1];
     if (top > 4) for (let v = 2; v <= top; v += top > 8 ? 4 : 2) marks.push(v);
     const x = (i) => L + (i / (t.length - 1)) * (W - L), y = (g) => T + (1 - Math.min(g, top) / top) * (H - T - B);
-    // Fritt fall: den bit, lika lång som lufttiden, där summan av g är lägst.
-    let band = "";
-    const n = Math.round((e.airtime || 0) * 25);
-    if (n >= 1 && t.length > n) {
-      let sum = t.slice(0, n).reduce((a, b) => a + b, 0), best = 0, bestSum = sum;
-      for (let i = 1; i <= t.length - n; i++) { sum += t[i + n - 1] - t[i - 1]; if (sum < bestSum - 1e-9) { best = i; bestSum = sum; } }
-      band = `<rect class="g-band" x="${x(best).toFixed(1)}" y="${T}" width="${(x(Math.min(best + n, t.length - 1)) - x(best)).toFixed(1)}" height="${H - T - B}"/>`;
-    }
+    const band = best < 0 ? "" : `<rect class="g-band" x="${x(best).toFixed(1)}" y="${T}" width="${(x(Math.min(best + n, t.length - 1)) - x(best)).toFixed(1)}" height="${H - T - B}"/>`;
     box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="G-kraft under hoppet">${band}
       ${marks.map((m) => `<line class="g-grid" x1="${L}" x2="${W}" y1="${y(m).toFixed(1)}" y2="${y(m).toFixed(1)}"/><text class="g-tick" x="0" y="${(y(m) + 3.5).toFixed(1)}">${m} g</text>`).join("")}
       <polyline class="g-line" points="${t.map((g, i) => `${x(i).toFixed(1)},${y(g).toFixed(1)}`).join(" ")}"/></svg>`;
