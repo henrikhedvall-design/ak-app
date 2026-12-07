@@ -43,12 +43,12 @@ input, textarea { font: inherit; color: inherit; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
 a { color: var(--glacier); text-decoration: none; }
 
-.display { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: -0.03em; }
+.display { font-family: "Onest", sans-serif; font-weight: 800; letter-spacing: -0.03em; }
 
 /* MARK: Logotyp */
 .logo { display: flex; align-items: center; gap: 12px; }
 .sticker {
-  font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 22px;
+  font-family: "Onest", sans-serif; font-weight: 800; font-size: 22px;
   background: var(--lime); color: var(--glacier); padding: 2px 10px; border-radius: 10px;
   transform: rotate(-4deg); display: inline-block; letter-spacing: -0.02em;
 }
@@ -257,7 +257,7 @@ tr.clickable:hover td { background: #FAFBFE; }
 .value-card.speed { background: var(--speed-light); }
 .value-card.jump { background: var(--jump-light); }
 .value-card.rotation { background: var(--rotation-light); }
-.big { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 84px; line-height: 0.95; letter-spacing: -0.04em; }
+.big { font-family: "Onest", sans-serif; font-weight: 800; font-size: 84px; line-height: 0.95; letter-spacing: -0.04em; }
 .big-unit { font-weight: 700; font-size: 20px; margin-left: 6px; }
 .value-card .est { font-weight: 600; margin-top: 12px; }
 .value-card .line { color: var(--ink-muted); margin-top: 6px; font-size: 13px; }
@@ -327,7 +327,7 @@ tr.clickable:hover td { background: #FAFBFE; }
 .pb.rotation { background: var(--rotation-light); }
 .pb .top { display: flex; justify-content: space-between; align-items: center; }
 .pb .ttl { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.pb .v { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.03em; margin-top: 6px; }
+.pb .v { font-family: "Onest", sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.03em; margin-top: 6px; }
 .pb .v small { font-family: "Plus Jakarta Sans", sans-serif; font-size: 15px; font-weight: 700; margin-left: 4px; }
 .pb .where { color: var(--ink-muted); font-size: 13px; }
 .private-note { display: flex; align-items: center; gap: 10px; color: var(--ink-muted); margin: 16px 0; font-size: 13px; }
