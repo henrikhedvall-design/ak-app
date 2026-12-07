@@ -430,9 +430,12 @@
       for (let i = peak; i < t.length; i++) if (t[i] > t[peak]) peak = i;
       if (t[peak] < e.landing_g) t[peak] = Number(e.landing_g);
     }
-    const top = Math.max(4, Math.ceil(Math.max(...t) / 2) * 2);
-    const marks = top <= 4 ? [0, 1, 2, 4] : [0, 1];
-    if (top > 4) for (let v = 2; v <= top; v += top > 8 ? 4 : 2) marks.push(v);
+    // Som i appen: upp till 8 g visas 0, 1, 2 och sedan varannan, högre skalor går i jämna steg om 5 g (10 över 20 g).
+    const max = Math.max(...t);
+    const top = max <= 8 ? Math.max(4, Math.ceil(max / 2) * 2) : max <= 20 ? Math.ceil(max / 5) * 5 : Math.ceil(max / 10) * 10;
+    const marks = top <= 4 ? [0, 1, 2, 4] : top <= 8 ? [0, 1] : [];
+    if (top > 4 && top <= 8) for (let v = 2; v <= top; v += 2) marks.push(v);
+    if (top > 8) for (let v = 0; v <= top; v += top <= 20 ? 5 : 10) marks.push(v);
     const x = (i) => L + (i / (t.length - 1)) * (W - L), y = (g) => T + (1 - Math.min(g, top) / top) * (H - T - B);
     const band = best < 0 ? "" : `<rect class="g-band" x="${x(best).toFixed(1)}" y="${T}" width="${(x(Math.min(best + n, t.length - 1)) - x(best)).toFixed(1)}" height="${H - T - B}"/>`;
     box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="G-kraft under hoppet">${band}
