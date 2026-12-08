@@ -188,27 +188,28 @@
     const rows = state.queue;
     const records = rows.filter((r) => r.type === "record");
     const reports = rows.filter((r) => r.type === "report");
-    const shown = state.queueFilter === "record" ? records : state.queueFilter === "report" ? reports : rows;
+    const sums = rows.filter((r) => r.type === "sum");
+    const shown = state.queueFilter === "record" ? records : state.queueFilter === "report" ? reports : state.queueFilter === "sum" ? sums : rows;
     const chip = (id, label, n) => `<button class="chip ${state.queueFilter === id ? "on" : ""}" data-filter="${id}">${label} <span class="n">${n}</span></button>`;
     shell("queue", `
       <h1 class="page display">Granskningskö</h1>
-      <p class="sub">${rows.length === 0 ? "Inga ärenden väntar." : `${rows.length} ${rows.length === 1 ? "ärende väntar" : "ärenden väntar"}: nya rekord på topp 3 och inlägg som har rapporterats`}</p>
-      <div class="chips">${chip("all", "Alla", rows.length)}${chip("record", "Rekord", records.length)}${chip("report", "Rapporterat", reports.length)}</div>
+      <p class="sub">${rows.length === 0 ? "Inga ärenden väntar." : `${rows.length} ${rows.length === 1 ? "ärende väntar" : "ärenden väntar"}: nya rekord på topp 3, inlägg som har rapporterats och summor som ser orimliga ut`}</p>
+      <div class="chips">${chip("all", "Alla", rows.length)}${chip("record", "Rekord", records.length)}${chip("report", "Rapporterat", reports.length)}${chip("sum", "Summor", sums.length)}</div>
       <div class="table-card"><div class="table-wrap">
         ${shown.length === 0 ? '<div class="empty">Tomt här. Bra jobbat!</div>' : `
         <table class="stack queue-table">
           <thead><tr><th>Typ</th><th>Användare</th><th>Värde</th><th>Signal</th><th>Status</th><th>Väntat</th><th></th></tr></thead>
           <tbody>${shown.map((r) => `
             <tr class="clickable" data-key="${esc(r.key)}">
-              <td><span class="tag ${r.type}">${r.type === "record" ? "Rekord" : "Rapporterat"}</span></td>
+              <td><span class="tag ${r.type}">${r.type === "record" ? "Rekord" : r.type === "sum" ? "Summa" : "Rapporterat"}</span></td>
               <td><div class="cell-user">${avatar(r.name)}${esc(r.name)}</div></td>
               <td><div class="value">${esc(r.value)}</div>${r.board ? `<div class="board ${catClass(r.category)}">${esc(r.board)}</div>` : ""}</td>
-              <td><div class="signal">${esc(r.signal)}</div><div class="muted">${esc([r.place, time(r.time), olderText(r.older)].filter(Boolean).join(" · "))}</div></td>
+              <td><div class="signal">${esc(r.signal)}</div><div class="muted">${esc([r.place, r.type === "sum" ? longDay(r.time).toLowerCase() : time(r.time), olderText(r.older)].filter(Boolean).join(" · "))}</div></td>
               <td>${tag(r.status)}</td>
               <td class="muted">${waited(r.since)}</td>
               <td><div class="actions">
-                <button class="icon-btn ok" data-ok="${esc(r.key)}" title="${r.type === "record" ? "Godkänn" : "Inget fel"}">${icons.ok}</button>
-                <button class="icon-btn no" data-no="${esc(r.key)}" title="${r.type === "record" ? "Avvisa" : "Ta bort"}">${icons.no}</button>
+                <button class="icon-btn ok" data-ok="${esc(r.key)}" title="${r.type === "report" ? "Inget fel" : "Godkänn"}">${icons.ok}</button>
+                <button class="icon-btn no" data-no="${esc(r.key)}" title="${r.type === "report" ? "Ta bort" : "Avvisa"}">${icons.no}</button>
                 <a class="btn btn-outline btn-small" href="#/arende/${esc(r.key)}">Öppna</a>
               </div></td>
             </tr>`).join("")}
@@ -250,7 +251,11 @@
     if (!row || btn?.classList.contains("busy")) return;
     setBusy(btn, true);
     try {
-      if (row.type === "record") {
+      if (row.type === "sum") {
+        const id = key.slice(2);
+        if (ok) { await api("approve_sum", { day_id: id }); await slideOut(key, true, "Godkänt"); }
+        else { setBusy(btn, false); return rejectSumDialog({ id, value: row.value, board: row.board, place: row.place, time: row.time, user: row.name }, async () => { await slideOut(key, false, "Avvisat"); await afterDecision(key)(); }); }
+      } else if (row.type === "record") {
         const id = key.slice(2);
         if (ok) { await api("approve", { event_id: id }); await slideOut(key, true, "Godkänt"); }
         else { setBusy(btn, false); return rejectDialog({ id, title: `${row.board} ${row.value}`, category: row.category, value: row.value, place: row.place, user: row.name }, async () => { await slideOut(key, false, "Avvisat"); await afterDecision(key)(); }); }
@@ -259,6 +264,7 @@
         if (ok) { await api("keep", { key }); await slideOut(key, true, "Inget fel"); }
         else if (kind === "media") { await api("remove_media", { media_id: id }); await slideOut(key, false, "Borttaget"); }
         else if (kind === "avatar") { await api("remove_avatar", { user_id: id }); await slideOut(key, false, "Borttagen"); }
+        else if (kind === "day") { setBusy(btn, false); return rejectSumDialog({ id, value: row.value, board: "Fallhöjd", place: row.place, time: row.time, user: row.name }, async () => { await slideOut(key, false, "Avvisat"); await afterDecision(key)(); }); }
         else { setBusy(btn, false); return rejectDialog({ id, title: row.value, category: row.category, value: row.value, place: row.place, user: row.name }, async () => { await slideOut(key, false, "Borttaget"); await afterDecision(key)(); }); }
       }
       await afterDecision(key)();
@@ -286,6 +292,7 @@
       shell(nav, `<div class="crumbs">${fromUser ? '<a href="#/anvandare">‹ Användare</a>' : '<a href="#/">‹ Granskningskö</a>'}</div><div class="card empty">${esc(e.message)}</div>`);
       return;
     }
+    if (c.sum) return drawSumCase(key, c, fromUser);
     const e = c.event, u = c.user, r = c.report;
     const idx = state.queue.findIndex((q) => q.key === key);
     const next = fromUser ? null : state.queue[idx + 1] || state.queue.find((q) => q.key !== key);
@@ -408,6 +415,151 @@
     }));
     bind("remove-record", () => removeRecordDialog(u, [{ id: e.id, text: e.value_text, category: e.category, resort: e.resort_name }], done));
     bind("suspend", () => suspendDialog(u, () => renderCase(key, fromUser)));
+  }
+
+  // MARK: Summa (kön Summor, Figma Admin "1.1 · Granskningskö med summor")
+
+  // Dagens summa: värdet, höjdkurvan med åken, kartan med turerna streckade, åken och turerna med steg.
+  function drawSumCase(key, c, fromUser) {
+    const d = c.sum, u = c.user, r = c.report;
+    const nav = fromUser ? "users" : "queue";
+    const idx = state.queue.findIndex((q) => q.key === key);
+    const next = fromUser ? null : state.queue[idx + 1] || state.queue.find((q) => q.key !== key);
+    const m = (v) => (v == null ? "–" : `${Math.round(v).toLocaleString("sv-SE")} m`);
+    const avg = d.run_s > 0 ? `${num(d.run_m / d.run_s * 3.6, 1)} km/h` : "–";
+    const statusText = d.status;
+    const runs = (d.runs || []).slice(0, 12);
+    const tours = d.tours || [];
+    const valueCard = `
+      <div class="card value-card fallhojd">
+        <div class="label c-fallhojd">${esc(d.value.board)}</div>
+        <div><span class="big">${esc(d.value.value.replace(/ (m|km\/h|s|varv)$/, ""))}</span><span class="big-unit c-fallhojd">${esc((d.value.value.match(/ (m|km\/h|s|varv)$/) || ["", ""])[1])}</span></div>
+        <div class="line">${esc([`Fallhöjd ner ${m(d.fall_ner)}`, `upp ${m(d.fall_upp)}`, `${d.runs?.length ?? 0} åk`, `${num((d.run_m || 0) / 1000, 1)} km åkt`, `snitt ${avg}`].join(" · "))}</div>
+        ${d.signal ? `<div class="check warn">${esc(d.signal)}, därför granskas summan.</div>` : ""}
+      </div>`;
+    const curveCard = d.curve && Array.isArray(d.curve.alt) && d.curve.alt.length > 2 ? `
+      <div class="card span2"><div class="label">Höjd under dagen</div><div class="g-chart" id="alt-chart"></div>
+      <div class="g-foot"><span>${esc(time(d.curve.start))}</span><span class="c-fallhojd">Högsta åket ${esc(m(d.highest_run))}</span><span>${esc(time(new Date(Date.parse(d.curve.start) + (d.curve.alt.length - 1) * (d.curve.step || 60) * 1000).toISOString()))}</span></div></div>` : "";
+    const mapCard = Array.isArray(d.track) && d.track.length > 1 ? `
+      <div class="card map-card"><div class="label">Karta<button class="map-size" id="map-size" type="button">Större karta</button></div><div class="map" id="map"></div>
+      <div class="map-note">Hela skiddagen. Turerna i egen kraft är streckade.</div></div>` : "";
+    const runsCard = `
+      <div class="card"><div class="label">Åk efter fallhöjd</div>
+        ${runs.length ? `<ul class="report-list">${runs.map((x) => `<li><b>${esc(m(x.drop))}</b> · ${esc(time(x.time))}${x.meters ? ` · ${esc(num(x.meters / 1000, 1))} km` : ""} · ${Math.round(x.seconds / 60)} min</li>`).join("")}</ul>` : '<div class="muted">Inga åk med höjd.</div>'}
+      </div>`;
+    const toursCard = tours.length ? `
+      <div class="card"><div class="label">Turer i egen kraft</div>
+        <ul class="report-list">${tours.map((x) => `<li><b>${esc(m(x.gain))}</b> · ${esc(time(x.time))} · ${Math.round(x.seconds / 60)} min${x.steps != null ? ` · ${x.steps.toLocaleString("sv-SE")} steg` : ""}</li>`).join("")}</ul>
+      </div>` : "";
+    const reportsCard = r ? `
+      <div class="card"><div class="label">Rapporter</div>
+        <ul class="report-list">${r.items.map((x) => `<li><b>${esc(x.by)}</b>: ${esc(x.reason)} <small>· ${day(x.created_at)} ${time(x.created_at)}</small></li>`).join("")}</ul>
+      </div>` : "";
+    const decision = d.status === "under_review" || r ? `
+        ${r ? '<button class="btn btn-green" id="keep">Inget fel</button>' : '<button class="btn btn-green" id="approve">Godkänn</button>'}
+        <button class="btn btn-red-soft big-btn" id="reject">Avvisa</button>
+        <hr><button class="btn btn-red-soft" id="suspend">Stäng av användare</button>` : `
+        <div class="muted">${d.status === "rejected" ? "Summan är avvisad." : "Summan är godkänd."}${d.decision_reason ? ` Skäl: ${esc(d.decision_reason)}` : ""}</div>
+        <hr><button class="btn btn-red-soft" id="suspend">Stäng av användare</button>`;
+    const crumbs = fromUser
+      ? `<a href="#/anvandare">‹ Användare</a><span>/</span><a href="#/anvandare/${esc(u?.id)}">${esc(u?.name || "")}</a><span>/</span><span>Fallhöjd</span>`
+      : `<a href="#/">‹ Granskningskö</a><span>/</span><span>${r ? `Ärende #${esc(r.case_no)}` : "Summa"}</span>`;
+    shell(nav, `
+      <div class="crumbs">${crumbs}<span class="spacer"></span>
+        ${next ? `<a class="btn btn-outline btn-small" href="#/arende/${esc(next.key)}">Nästa ›</a>` : ""}</div>
+      <div class="case-head"><h1 class="display">${r ? "Fallhöjdsinlägg" : "Dagens summa"}</h1>${tag(statusText)}${d.signal ? `<span class="tag neutral">${esc(d.signal)}</span>` : ""}</div>
+      <div class="case-meta">${avatar(u?.name, u?.avatar)}<strong><a href="#/anvandare/${esc(u?.id)}" style="color:inherit">${esc(u?.name || "")}</a></strong>
+        <span class="meta-sep">·</span><span class="meta-text">${esc(d.resort_name)} · ${longDay(d.date)}</span></div>
+      <div class="case-grid">
+        ${valueCard}${mapCard}${curveCard}
+        <div class="case-side">
+          <div class="card"><div class="label">Beslut</div><div class="decision">${decision}</div></div>
+          ${u ? `<div class="card"><div class="label">Användare</div>
+            <div class="user-mini">${avatar(u.name, u.avatar, "lg")}<div><div class="name">${esc(u.name)}</div><div class="muted">Medlem sedan ${day(u.created_at)} · ${u.age} år${suspended(u) ? " · avstängd" : ""}</div></div></div>
+            <div class="stats"><div class="stat"><b>${u.runs}</b><span>åk</span></div><div class="stat"><b>${u.records}</b><span>rekord</span></div><div class="stat red"><b>${u.rejected}</b><span>avvisad</span></div></div>
+          </div>` : ""}
+        </div>
+        ${runsCard}${toursCard}${reportsCard}
+      </div>`);
+    if (mapCard && window.L) drawSumMap(d);
+    if (curveCard) drawAltitude(d);
+    const done = fromUser ? async () => { await refreshCount(); renderCase(key, true); } : afterDecision(key);
+    const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+    bind("approve", async (ev) => {
+      const btn = ev.currentTarget;
+      setBusy(btn, true);
+      try {
+        await api("approve_sum", { day_id: d.day_id });
+        btn.classList.remove("busy"); btn.classList.add("done-btn"); btn.innerHTML = `${icons.ok}Godkänt`;
+        await pause(700); await done();
+      } catch (err) { setBusy(btn, false); toast(err.message); }
+    });
+    bind("keep", async () => { try { await api("keep", { key }); toast("Inget fel"); await done(); } catch (err) { toast(err.message); } });
+    bind("reject", () => rejectSumDialog({ id: d.day_id, value: d.value.value, board: d.value.board, place: d.resort_name, time: d.date, user: u?.name }, done));
+    bind("suspend", () => suspendDialog(u, () => renderCase(key, fromUser)));
+  }
+
+  // Höjdkurvan som i appen: turkos linje, det högsta åket markerat (curve.hi = [från, till] i index).
+  function drawAltitude(d) {
+    const box = document.getElementById("alt-chart");
+    if (!box) return;
+    const a = d.curve.alt.map(Number), W = Math.max(240, box.clientWidth), H = 150, L = 48, T = 8, B = 8;
+    const lo = Math.min(...a), hi = Math.max(lo + 1, ...a);
+    const x = (i) => L + (i / (a.length - 1)) * (W - L - 4);
+    const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const grid = [0, 1, 2, 3].map((k) => lo + (hi - lo) * k / 3);
+    const band = Array.isArray(d.curve.hi) && d.curve.hi.length === 2
+      ? `<rect x="${x(d.curve.hi[0])}" y="${T}" width="${Math.max(2, x(d.curve.hi[1]) - x(d.curve.hi[0]))}" height="${H - T - B}" fill="#0FB5A5" opacity="0.2"/>` : "";
+    box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      ${grid.map((v) => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#E3E8F2"/><text x="0" y="${y(v) + 4}" font-size="11" fill="#5B6685">${Math.round(v).toLocaleString("sv-SE")} m</text>`).join("")}
+      ${band}
+      <polyline fill="none" stroke="#0FB5A5" stroke-width="2" stroke-linejoin="round" points="${a.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>
+    </svg>`;
+  }
+
+  function drawSumMap(d) {
+    const map = L.map("map", { zoomControl: true, scrollWheelZoom: true, touchZoom: true, attributionControl: true });
+    L.tileLayer("https://api.maptiler.com/maps/winter-v2/256/{z}/{x}/{y}@2x.png?key=28L7vi5wrSn8AXfjd9ez", {
+      maxZoom: 18,
+      attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">© MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>',
+    }).addTo(map);
+    const line = L.polyline(trackSegments(d.track), { color: "#0B1533", weight: 3, opacity: 0.8 }).addTo(map);
+    for (const t of d.tours || []) {
+      if (Array.isArray(t.pts) && t.pts.length > 1) L.polyline(t.pts, { color: "#0FB5A5", weight: 4, dashArray: "6 4" }).addTo(map);
+    }
+    map.fitBounds(line.getBounds(), { padding: [20, 20] });
+    const size = document.getElementById("map-size");
+    if (size) size.onclick = () => {
+      const card = size.closest(".map-card");
+      const big = card.classList.toggle("expanded");
+      size.textContent = big ? "Mindre karta" : "Större karta";
+      map.invalidateSize();
+      map.fitBounds(line.getBounds(), { padding: [20, 20] });
+    };
+  }
+
+  function rejectSumDialog(ev, done) {
+    const reasons = ["Åkte i lift, skoter eller bil", "Orimligt värde", "Höjden stämmer inte med kartan", "Annat"];
+    dialog(`
+      <h2>Avvisa summan?</h2>
+      <p>${esc(ev.board || "")} ${esc(ev.value || "")}. Välj ett skäl. Det skickas till ${esc(firstName(ev.user))} som en notis i appen.</p>
+      <div class="options"></div>
+      <div class="preview"><b>${esc(firstName(ev.user))} får</b><span id="preview"></span></div>
+      <div class="dialog-btns"><button class="btn btn-outline" id="cancel">Avbryt</button><button class="btn btn-red" id="go">Avvisa</button></div>`,
+    (back, close) => {
+      const preview = () => {
+        const r = get();
+        back.querySelector("#preview").textContent = `Din fallhöjd godkändes inte. ${day(ev.time)} i ${ev.place}: ${r ? dot(lower(r)) : "…"}`;
+      };
+      const get = reasonPicker(back, reasons, preview);
+      preview();
+      back.querySelector("#cancel").onclick = close;
+      back.querySelector("#go").onclick = async () => {
+        const reason = get();
+        if (!reason) return toast("Skriv ett skäl");
+        try { await api("reject_sum", { day_id: ev.id, reason }); close(); toast("Avvisat"); await done(); } catch (e) { toast(e.message); }
+      };
+    });
   }
 
   // G-kraftskurvan ritas som i appen (GForceChart): blått band där g är lägst under lufttiden, skala minst 4 g.
@@ -543,7 +695,7 @@
     return () => (reasons[chosen] === "Annat" ? (back.querySelector("#own")?.value || "").trim() : reasons[chosen]);
   }
 
-  const thing = (c) => (c === "jump" ? "Ditt hopp" : c === "speed" ? "Din toppfart" : "Din rotation");
+  const thing = (c) => (c === "jump" ? "Ditt hopp" : c === "speed" ? "Din maxfart" : "Din rotation");
 
   function rejectDialog(ev, done) {
     const reasons = ["Åkte i lift eller bil", "Orimligt värde", "Värdet stämmer inte med sensordatan", "Olämplig video eller bild", "Annat"];
@@ -607,7 +759,7 @@
       <div class="preview"><b>${esc(firstName(u.name))} får</b><span id="preview"></span></div>
       <div class="dialog-btns"><button class="btn btn-outline" id="cancel">Avbryt</button><button class="btn btn-red" id="go">Ta bort från topplistan</button></div>`,
     (back, close) => {
-      const names = { speed: "toppfart", jump: "lufttid", rotation: "rotation" };
+      const names = { speed: "maxfart", jump: "lufttid", rotation: "rotation" };
       const preview = () => {
         const r = records[pick];
         back.querySelector("#ttl").textContent = `Ta bort ${names[r.category]} ${r.text}?`;
@@ -762,7 +914,7 @@
         </div>
       </div>
       <div class="pb-grid">${pbCard("speed", "Fart", "km/h")}${pbCard("jump", "Lufttid", "s")}${pbCard("rotation", "Rotation", "°")}</div>
-      <div class="private-note"><span class="tag private">Privat</span>Krasch-g är privat för användaren och visas inte här.</div>
+      <div class="private-note"><span class="tag private">Privat</span>Krasch är privat för användaren och visas inte här.</div>
       <div class="user-grid">
         <div class="table-card">
           <div class="label" style="padding:18px 16px 0">Senaste dagar</div>

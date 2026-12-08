@@ -9,6 +9,8 @@
   }
 
   const rows = [
+    { type: "sum", key: "s/d9", user_id: "u1", name: "Oskar Berg", value: "68,9 km/h", category: "speed", board: "Fart · Snitt", signal: "Snitt 68,9 km/h", place: "Åre", time: ago(3 * 60), status: "under_review", since: ago(3 * 60) },
+    { type: "sum", key: "s/d8", user_id: "u2", name: "Leo Sund", value: "48 200 m", category: "fallhojd", board: "Fallhöjd · Ner", signal: "Fallhöjd ner 48 200 m", place: "Sälen", time: ago(5 * 60), status: "under_review", since: ago(5 * 60) },
     { type: "record", key: "e/1", case_no: 1042, user_id: "u1", name: "Oskar Berg", value: "1,84 s", category: "jump", board: "Lufttid", signal: "Ny 1:a i Åre den här veckan", place: "Åre", time: today(18, 2), status: "under_review", since: ago(12) },
     { type: "record", key: "e/2", case_no: 1041, user_id: "u2", name: "Leo Sund", value: "142,4 km/h", category: "speed", board: "Fart", signal: "Fuskkontrollen misstänker bil: över 120 km/h", place: "Sälen", time: today(17, 47), status: "stopped", since: ago(25) },
     { type: "report", key: "r/media/m3", case_no: 1040, user_id: "u3", name: "Maja Ek", value: "Video", category: "rotation", board: "Rotation", signal: "3 rapporter: olämpligt innehåll", place: "Åre", time: today(17, 30), status: "hidden", since: ago(42) },
@@ -29,8 +31,27 @@
     ["u7", "Kalle Persson", "kalle.p@gmail.com", "google", 21, 9, ago(1440), null],
   ].map(([id, name, email, provider, age, days, last, susp]) => ({ id, name, email, provider, age, days, last_active_at: last, suspended_until: susp, avatar: null }));
 
+  // Summa i kön Summor: dagens kurva, åk och turer (samma form som serverns loadDaySum).
+  function sumFor(row) {
+    const alt = Array.from({ length: 80 }, (_, i) => 380 + Math.max(0, Math.sin(i / 3)) * 600 + (i % 7) * 10);
+    return {
+      report: null, event: null, media: [],
+      sum: {
+        day_id: row.key.slice(2), user_id: row.user_id, date: row.time, resort_id: "are", resort_name: row.place,
+        fall_ner: 48200, fall_upp: 180, run_s: 15000, run_m: 287000, airtime: 4.2, spin_halves: 4, flips: 1, highest_run: 980,
+        status: "under_review", signal: row.signal, decision_reason: null, track, post_hidden: false,
+        value: { value: row.value, board: row.board },
+        curve: { start: today(9, 0), step: 300, alt, hi: [30, 34] },
+        runs: [{ time: today(11, 24), drop: 980, meters: 2100, seconds: 420 }, { time: today(10, 2), drop: 640, meters: 1800, seconds: 380 }],
+        tours: [{ time: today(13, 10), gain: 180, seconds: 2400, steps: 3120, pts: track.slice(10, 20) }],
+      },
+      user: { id: row.user_id, name: row.name, age: 17, created_at: "2026-11-03T10:00:00Z", avatar: null, suspended_until: null, runs: 42, days: 12, records: 3, rejected: 1 },
+    };
+  }
+
   function caseFor(key) {
     const row = rows.find((r) => r.key === key) || rows[0];
+    if (row.type === "sum") return sumFor(row);
     const isReport = row.type === "report";
     const shown = isReport ? { jump: "1,26 s", speed: "84,8 km/h", rotation: "540°" }[row.category] : row.value;
     const event = row.category ? {

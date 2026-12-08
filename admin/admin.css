@@ -24,6 +24,8 @@
   --jump-light: #DDF4FD;
   --rotation: #8D6BFF;
   --rotation-light: #EEE8FF;
+  --fallhojd: #0FB5A5;
+  --fallhojd-light: #D8F5F1;
   --soft: #EEF1F6; /* ljusgrå markering: vald menyrad, avatarer, neutrala märken */
   --radius: 20px;
 }
@@ -225,6 +227,8 @@ tr.clickable:hover td { background: #FAFBFE; }
 
 .c-speed { color: var(--speed); }
 .c-jump { color: var(--jump); }
+.c-fallhojd { color: var(--fallhojd); }
+.tag.sum { background: var(--soft); color: var(--ink-muted); }
 .c-rotation { color: var(--rotation); }
 /* Grenordet under värdet i kön och på ärendets värdekort är grått. */
 .board.c-speed, .board.c-jump, .board.c-rotation, .label.c-speed, .label.c-jump, .label.c-rotation { color: var(--ink-muted); }
