@@ -50,7 +50,7 @@
   }
 
   function caseFor(key) {
-    const row = rows.find((r) => r.key === key) || rows[0];
+    const row = rows.find((r) => r.key === key) || (key.startsWith("s/") ? rows.find((r) => r.key === "s/d8") : rows[0]);
     if (row.type === "sum") return sumFor(row);
     const isReport = row.type === "report";
     const shown = isReport ? { jump: "1,26 s", speed: "84,8 km/h", rotation: "540°" }[row.category] : row.value;
@@ -88,15 +88,17 @@
     return {
       ...u, home_town: "Åre", created_at: "2026-11-03T10:00:00Z", suspended_reason: null,
       bests: {
+        fallhojd_ner: { day_id: "d1", value: 12480, value_text: "12 480 m", status: "approved", resort_name: "Åre", time: d(2) },
+        fallhojd_upp: { day_id: "d3", value: 640, value_text: "640 m", status: "approved", resort_name: "Storulvån", time: d(5) },
         speed: { id: "s1", value: 92, value_text: "92,4 km/h", status: "approved", resort_name: "Åre", time: d(2) },
         jump: { id: "j1", value: 1.8, value_text: "1,84 s", status: "under_review", airtime: 1.8, jump_drop: 3.2, resort_name: "Åre", time: d(2) },
         rotation: { id: "r1", value: 540, value_text: "540°", status: "approved", resort_name: "Åre", time: d(2) },
       },
       days: [
-        { id: "d1", date: d(2), resort_name: "Åre", speed: { id: "s1", text: "92,4 km/h", status: "approved" }, jump: { id: "j1", text: "1,84 s", status: "under_review" }, rotation: { id: "r1", text: "720°", status: "approved" }, media: 3, status: "under_review" },
-        { id: "d2", date: d(3), resort_name: "Åre", speed: { id: "s2", text: "79,3 km/h", status: "approved" }, jump: { id: "j2", text: "0,97 s", status: "approved" }, rotation: { id: "r2", text: "360°", status: "approved" }, media: 1, status: "approved" },
-        { id: "d3", date: d(5), resort_name: "Storulvån", speed: { id: "s3", text: "64,8 km/h", status: "approved" }, jump: { id: "j3", text: "1,13 s", status: "approved" }, rotation: null, media: 0, status: "approved" },
-        { id: "d4", date: d(12), resort_name: "Åre", speed: { id: "s4", text: "131,7 km/h", status: "rejected" }, jump: null, rotation: null, media: 0, status: "rejected" },
+        { id: "d1", fallhojd: { day_id: "d1", text: "12 480 m", status: "approved" }, date: d(2), resort_name: "Åre", speed: { id: "s1", text: "92,4 km/h", status: "approved" }, jump: { id: "j1", text: "1,84 s", status: "under_review" }, rotation: { id: "r1", text: "720°", status: "approved" }, media: 3, status: "under_review" },
+        { id: "d2", fallhojd: { day_id: "d2", text: "9 870 m", status: "approved" }, date: d(3), resort_name: "Åre", speed: { id: "s2", text: "79,3 km/h", status: "approved" }, jump: { id: "j2", text: "0,97 s", status: "approved" }, rotation: { id: "r2", text: "360°", status: "approved" }, media: 1, status: "approved" },
+        { id: "d3", fallhojd: { day_id: "d3", text: "3 120 m", status: "approved" }, date: d(5), resort_name: "Storulvån", speed: { id: "s3", text: "64,8 km/h", status: "approved" }, jump: { id: "j3", text: "1,13 s", status: "approved" }, rotation: null, media: 0, status: "approved" },
+        { id: "d4", fallhojd: { day_id: "d4", text: "8 450 m", status: "approved" }, date: d(12), resort_name: "Åre", speed: { id: "s4", text: "131,7 km/h", status: "rejected" }, jump: null, rotation: null, media: 0, status: "rejected" },
       ],
       moderation: { rejected: 1, reports_against: 2, reports_made: 1 },
       history: [

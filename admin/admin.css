@@ -324,18 +324,20 @@ tr.clickable:hover td { background: #FAFBFE; }
 .profile-card .grow { flex: 1; min-width: 0; }
 .meta-line { overflow-wrap: anywhere; }
 .profile-card .btns { display: flex; gap: 10px; }
-.pb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
-.pb { border-radius: var(--radius); padding: 18px 20px; }
+.pb-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 16px; }
+.pb { border-radius: var(--radius); padding: 18px 16px; min-width: 0; }
 .pb.speed { background: var(--speed-light); }
 .pb.jump { background: var(--jump-light); }
 .pb.rotation { background: var(--rotation-light); }
-.pb .top { display: flex; justify-content: space-between; align-items: center; }
-.pb .ttl { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.pb.fallhojd { background: var(--fallhojd-light); }
+.pb .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.pb .ttl { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; text-transform: uppercase; }
 .pb .v { font-family: "Onest", sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.03em; margin-top: 6px; }
 .pb .v small { font-family: "Plus Jakarta Sans", sans-serif; font-size: 15px; font-weight: 700; margin-left: 4px; }
 .pb .where { color: var(--ink-muted); font-size: 13px; }
 .private-note { display: flex; align-items: center; gap: 10px; color: var(--ink-muted); margin: 16px 0; font-size: 13px; }
 .user-grid { display: grid; grid-template-columns: 1fr 330px; gap: 16px; align-items: start; }
+@media (max-width: 1500px) { .user-grid { grid-template-columns: 1fr; } }
 .history { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-size: 13px; }
 .history .row { display: grid; grid-template-columns: 12px 56px 1fr auto; gap: 6px; line-height: 1.4; color: inherit; }
 .history a.row { margin: -6px -8px; padding: 6px 8px; border-radius: 10px; }
@@ -392,7 +394,7 @@ tr.clickable:hover td { background: #FAFBFE; }
 @media (max-width: 1100px) {
   .case-grid { grid-template-columns: 1fr 1fr; }
   .case-side { grid-column: 1 / -1; grid-row: auto; }
-  .user-grid { grid-template-columns: 1fr; }
+  .pb-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 760px) {
   .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; min-height: 100dvh; background: var(--bg); }

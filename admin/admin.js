@@ -889,16 +889,18 @@
       return;
     }
     const isSusp = suspended(u);
-    const pbCard = (c, title, unit) => {
-      const b = u.bests[c];
+    const pbCard = (key, title, unit) => {
+      const b = u.bests[key];
+      const c = key.startsWith("fallhojd") ? "fallhojd" : key;
       if (!b) return `<div class="pb ${c}"><div class="top"><span class="ttl ${catClass(c)}">${title}</span></div><div class="v">–</div><div class="where">Inget åk än</div></div>`;
-      const v = c === "rotation" ? String(Math.round(b.value)) : b.value_text.replace(/ (s|km\/h)$/, "");
+      const v = c === "rotation" ? String(Math.round(b.value)) : b.value_text.replace(/ (s|km\/h|m)$/, "");
       const est = c === "jump" ? `${estimate({ ...b, airtime: b.airtime || b.value })} · ` : "";
       return `<div class="pb ${c}"><div class="top"><span class="ttl ${catClass(c)}">${title}</span>${tag(b.status)}</div>
         <div class="v">${esc(v)}<small class="${catClass(c)}">${unit}</small></div><div class="where">${esc(est)}${esc(b.resort_name || "")} · ${day(b.time)}</div></div>`;
     };
     // Varje värde länkar till åket; klick på raden i övrigt öppnar dagens första åk.
     const cell = (x) => (x ? `<a class="run-link" href="#/ak/${esc(x.id)}">${esc(x.text)}</a>` : "–");
+    const sumCell = (x) => (x ? `<a class="run-link" href="#/arende/s/${esc(x.day_id)}">${esc(x.text)}</a>` : "–");
     shell("users", `
       <div class="crumbs"><a href="#/anvandare">‹ Användare</a><span>/</span><span>${esc(u.name)}</span></div>
       <div class="card profile-card">
@@ -913,7 +915,7 @@
           <button class="btn btn-outline" id="delete">Radera användare</button>
         </div>
       </div>
-      <div class="pb-grid">${pbCard("speed", "Fart", "km/h")}${pbCard("jump", "Lufttid", "s")}${pbCard("rotation", "Rotation", "°")}</div>
+      <div class="pb-grid">${pbCard("fallhojd_ner", "Fallhöjd ner", "m")}${pbCard("fallhojd_upp", "Fallhöjd upp", "m")}${pbCard("speed", "Fart", "km/h")}${pbCard("jump", "Lufttid", "s")}${pbCard("rotation", "Rotation", "°")}</div>
       <div class="private-note"><span class="tag private">Privat</span>Krasch är privat för användaren och visas inte här.</div>
       <div class="user-grid">
         <div class="table-card">
@@ -921,13 +923,13 @@
           <div class="table-wrap">
           ${u.days.length === 0 ? '<div class="empty">Inga skiddagar än.</div>' : `
           <table>
-            <thead><tr><th>Dag</th><th>Skidort</th><th>Fart</th><th>Lufttid</th><th>Rotation</th><th>Media</th><th style="text-align:right">Status</th></tr></thead>
+            <thead><tr><th>Dag</th><th>Skidort</th><th>Fallhöjd</th><th>Fart</th><th>Lufttid</th><th>Rotation</th><th>Media</th><th style="text-align:right">Status</th></tr></thead>
             <tbody>${u.days.map((d) => {
               const approved = ["speed", "jump", "rotation"].map((c) => d[c] && d[c].status === "approved" ? { ...d[c], category: c, resort: d.resort_name } : null).filter(Boolean);
               const first = d.speed || d.jump || d.rotation;
               return `<tr${first ? ` class="clickable" data-run="${esc(first.id)}"` : ""}>
                 <td style="white-space:nowrap"><b>${day(d.date)}</b></td><td><b>${esc(d.resort_name)}</b></td>
-                <td>${cell(d.speed)}</td><td>${cell(d.jump)}</td><td>${cell(d.rotation)}</td><td>${d.media}</td>
+                <td>${sumCell(d.fallhojd)}</td><td>${cell(d.speed)}</td><td>${cell(d.jump)}</td><td>${cell(d.rotation)}</td><td>${d.media}</td>
                 <td><div class="actions">${tag(d.status)}${approved.length ? `<button class="btn btn-red-soft btn-small" data-remove="${esc(d.id)}">Ta bort</button>` : ""}</div></td>
               </tr>`;
             }).join("")}</tbody>
