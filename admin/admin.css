@@ -261,6 +261,7 @@ tr.clickable:hover td { background: #FAFBFE; }
 .value-card.speed { background: var(--speed-light); }
 .value-card.jump { background: var(--jump-light); }
 .value-card.rotation { background: var(--rotation-light); }
+.value-card.fallhojd { background: var(--fallhojd-light); }
 .big { font-family: "Onest", sans-serif; font-weight: 800; font-size: 84px; line-height: 0.95; letter-spacing: -0.04em; }
 .big-unit { font-weight: 700; font-size: 20px; margin-left: 6px; }
 .value-card .est { font-weight: 600; margin-top: 12px; }
