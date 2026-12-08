@@ -12,7 +12,7 @@
   <div class="wrap">
     <span class="logo">Åk!</span>
     <h1>Integritetspolicy</h1>
-    <p>Gäller från 2 december 2026.</p>
+    <p>Gäller från 8 december 2026.</p>
   </div>
 </header>
 <main>
@@ -20,8 +20,8 @@
 <section>
   <h2>Kort sammanfattning</h2>
   <ul>
-    <li>Åk! mäter fart, hopp och snurr med telefonens GPS och rörelsesensorer, men bara när du själv startar en inspelning.</li>
-    <li>Ditt namn, din profilbild och dina bästa resultat, med plats på kartan, kan synas för andra på topplistorna och i flödet. Höjdpunkter läggs ut i flödet automatiskt. Är du under 18 år syns din fart bara för dig. Du kan dölja enskilda åk och göra nya åk privata.</li>
+    <li>Åk! mäter fallhöjd, fart, hopp och snurr med telefonens GPS, barometer och rörelsesensorer, men bara när du själv startar en inspelning.</li>
+    <li>Ditt namn, din profilbild och dina bästa resultat, med plats på kartan, kan synas för andra på topplistorna och i flödet. Höjdpunkter läggs ut i flödet automatiskt. Är du under 18 år syns din fart och snittfart bara för dig. Du kan dölja enskilda åk och göra nya åk privata.</li>
     <li>Krascher och g-krafter i krascher stannar på din telefon och visas aldrig för andra.</li>
     <li>Vi säljer aldrig dina uppgifter och visar ingen reklam.</li>
     <li>Du kan ladda ner din data och radera ditt konto direkt i appen.</li>
@@ -41,7 +41,7 @@
     <li>Inloggning med Apple eller Google: vi får ett konto-id och, om du tillåter det, din e-postadress och ditt namn. Vi får aldrig ditt lösenord.</li>
     <li>Inloggning med e-post och lösenord finns bara för konton som vi skapat, till exempel för App Store-granskningen. Lösenordet sparas krypterat hos Supabase.</li>
     <li>Förnamn, efternamn och, om du vill, hemort och profilbild. Ditt riktiga namn visas på topplistorna och hemorten på din profil för andra inloggade.</li>
-    <li>Födelsedatum, som bara används för att kontrollera att du är minst 15 år och för att hålla åkare under 18 år utanför fartlistan. Det visas aldrig för andra.</li>
+    <li>Födelsedatum, som bara används för att kontrollera att du är minst 15 år och för att hålla åkare under 18 år utanför fartlistorna. Det visas aldrig för andra.</li>
     <li>Kön, om du vill ange det (Kvinna, Man eller Annat). Det används bara för filtret Kvinnor/Män på topplistorna och visas inte på din profil. Den som filtrerar på Kvinnor eller Män ser dig i den listan. Väljer du Annat eller Vill inte ange syns du bara under Alla. Du kan ändra eller ta bort det när som helst i Redigera profil.</li>
   </ul>
 
@@ -49,7 +49,7 @@
   <ul>
     <li>Medan du spelar in använder appen din plats, även när telefonen ligger låst i fickan, för att mäta farten, visa var du åkt på kartan och se vilken skidort du är i.</li>
     <li>När skärmen Spela in är öppen använder appen också din plats, för att visa GPS-läget och vilken skidort du är i innan du startar.</li>
-    <li>Kartan över skiddagen sparas på servern och visas bara för dig. Platsen där varje rekord sattes kan visas för andra på kartan.</li>
+    <li>Kartan över skiddagen sparas på servern och visas bara för dig, även vägen uppför på en topptur. Platsen där varje rekord sattes kan visas för andra på kartan.</li>
     <li>I övrigt använder appen inte din plats.</li>
   </ul>
 
@@ -57,7 +57,8 @@
   <ul>
     <li>Accelerometer, gyro och barometer används under inspelningen för att känna igen hopp, lufttid, snurr, volter och krascher.</li>
     <li>Under inspelningen använder appen också iPhones rörelseigenkänning (Rörelse och träning) för att känna igen bilkörning, och barometern för att se att du åker nedför. Det sker på telefonen och skickas inte till servern.</li>
-    <li>Höjden under inspelningen (från barometern och GPS:en, ett värde var tionde sekund) sparas med skiddagen tillsammans med farten och när varje åk började och slutade. Den används för att räkna fallhöjd och visas bara för dig.</li>
+    <li>Höjden under inspelningen (från barometern och GPS:en, ett värde var tionde sekund) sparas med skiddagen tillsammans med farten och när varje åk började och slutade. Den används för att räkna fallhöjd ner och upp. Höjdkurvan över dagen och dagens fallhöjd kan synas för andra på topplistan och i flödet. Kartan och listan över dina åk visas bara för dig.</li>
+    <li>Under inspelningen räknar appen dina steg med iPhones stegräknare (Rörelse och träning), för att skilja en topptur för egen kraft från liften. Antalet steg sparas med skiddagen och visas inte för andra.</li>
     <li>Rådatan stannar på telefonen. Till servern skickas bara resultaten (till exempel 1,2 s lufttid eller 78 km/h) och ett kort utdrag av sensordatan runt varje rekord. Det används i fuskkontrollen och visas som g-kraftskurvan på åket, även för andra.</li>
     <li>Krascher och g-krafter i krascher skickas aldrig till servern.</li>
   </ul>
@@ -71,16 +72,17 @@
 
   <h3>Skiddagar och resultat</h3>
   <ul>
-    <li>Datum, skidort, antal åk, sträcka, tid, höjden under dagen och dina resultat för fart, lufttid och rotation.</li>
+    <li>Datum, skidort, antal åk, sträcka, tid, höjden under dagen och dina resultat för fallhöjd, fart, lufttid och rotation.</li>
+    <li>Dagens summor: fallhöjd ner och upp, åktid, åkt sträcka, snittfart, lufttid totalt, antal hopp, snurrar och volter. De syns på topplistorna. En summa som ser orimlig ut granskas av en moderator.</li>
     <li>Om ett resultat är privat eller ej. Privata åk syns bara för dig.</li>
-    <li>Dina topp 3-placeringar och filmade åk läggs automatiskt ut som inlägg i flödet. Du kan dölja ett åk från flödet eller göra det privat.</li>
+    <li>Dina topp 3-placeringar och filmade åk läggs automatiskt ut som inlägg i flödet, liksom personbästa och topp 3 i fallhöjd, som visar dagens höjdkurva. Du kan dölja ett åk eller en dag från flödet eller göra ett åk privat.</li>
     <li>Hopp och krascher räknas bara när GPS:en visar att du åker. En fart som fuskkontrollen stryker, till exempel för att den såg ut som bilkörning, sparas bara på telefonen. Trycker du Det var skidåkning skickas den till servern, med skälet till att den ströks, och granskas av en moderator.</li>
   </ul>
 
   <h3>Rapporter, blockeringar och notiser</h3>
   <ul>
     <li>Om du rapporterar eller blockerar någon sparas det, så att vi kan hantera rapporten och dölja innehållet för dig.</li>
-    <li>Om du tillåter notiser sparas en push-adress för telefonen, så att vi kan meddela dig om till exempel när någon slår ditt rekord eller när ett rekord inte godkändes.</li>
+    <li>Om du tillåter notiser sparas en push-adress för telefonen, så att vi kan meddela dig om till exempel när någon slår ditt rekord, när ett rekord inte godkändes eller när du satt personbästa i fallhöjd.</li>
     <li>När du senast använde appen.</li>
   </ul>
 </section>
@@ -90,7 +92,7 @@
   <ul>
     <li>För att appen ska fungera: mäta dina åk, visa dina skiddagar och placera dig på topplistorna. Den rättsliga grunden är avtalet med dig när du använder appen.</li>
     <li>För att hålla topplistorna rättvisa och appen trygg: fuskkontroll, granskning av rekord, rapporter och avstängning av konton som bryter mot reglerna. Den rättsliga grunden är vårt berättigade intresse.</li>
-    <li>För att kontrollera 15-årsgränsen, hålla åkare under 18 år utanför fartlistan och, om du angett kön, kunna visa topplistor för kvinnor och män.</li>
+    <li>För att kontrollera 15-årsgränsen, hålla åkare under 18 år utanför fartlistorna (Maxfart och Snitt) och, om du angett kön, kunna visa topplistor för kvinnor och män.</li>
   </ul>
   <p>Vi använder inte uppgifterna för reklam, säljer dem inte och spårar dig inte i andra appar.</p>
 </section>
@@ -98,9 +100,9 @@
 <section>
   <h2>Vilka som ser vad</h2>
   <ul>
-    <li><strong>Andra användare</strong> ser ditt namn, din profilbild, din hemort, skidort, dina offentliga resultat med g-kraftskurvan, var på kartan de sattes och bilder och videor du lagt till. Har du angett kön syns du i listan Kvinnor eller Män.</li>
-    <li><strong>Bara du</strong> ser privata åk, krascher, kartan och höjden över skiddagen, ditt födelsedatum, ditt kön och din e-postadress.</li>
-    <li><strong>Våra moderatorer</strong> ser rekord som granskas och innehåll som rapporterats, för att kunna godkänna, avvisa eller ta bort det.</li>
+    <li><strong>Andra användare</strong> ser ditt namn, din profilbild, din hemort, skidort, dina offentliga resultat med g-kraftskurvan, var på kartan de sattes, dagens fallhöjd med höjdkurvan och bilder och videor du lagt till. Har du angett kön syns du i listan Kvinnor eller Män.</li>
+    <li><strong>Bara du</strong> ser privata åk, krascher, kartan över skiddagen, listan över dina åk, dina steg, ditt födelsedatum, ditt kön och din e-postadress.</li>
+    <li><strong>Våra moderatorer</strong> ser rekord och summor som granskas och innehåll som rapporterats, för att kunna godkänna, avvisa eller ta bort det.</li>
   </ul>
 </section>
 
@@ -124,9 +126,9 @@
 <section>
   <h2>Dina rättigheter</h2>
   <ul>
-    <li><strong>Ladda ner din data</strong>: Profil &gt; Inställningar &gt; Ladda ner min data.</li>
-    <li><strong>Radera kontot</strong>: Profil &gt; Inställningar &gt; Radera konto.</li>
-    <li><strong>Göra nya åk privata</strong>: Profil &gt; Inställningar &gt; Synlighet för nya åk.</li>
+    <li><strong>Ladda ner din data</strong>: Profil &gt; kugghjulet (Inställningar) &gt; Ladda ner min data.</li>
+    <li><strong>Radera kontot</strong>: Profil &gt; kugghjulet (Inställningar) &gt; Radera konto.</li>
+    <li><strong>Göra nya åk privata</strong>: Profil &gt; kugghjulet (Inställningar) &gt; Synlighet för nya åk.</li>
     <li><strong>Stänga av behörigheter</strong>: i iPhones Inställningar &gt; Åk! kan du när som helst stänga av plats, rörelse, bilder och notiser.</li>
   </ul>
   <p>Du har också rätt att få veta vilka uppgifter vi har om dig, få fel rättade och invända mot behandlingen. Hör av dig till oss. Om du inte är nöjd kan du klaga hos Integritetsskyddsmyndigheten (<a href="https://www.imy.se">imy.se</a>).</p>
