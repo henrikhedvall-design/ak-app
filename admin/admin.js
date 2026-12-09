@@ -319,7 +319,7 @@
 
     const gCard = e && e.g_trace && e.g_trace.length > 4 ? `
       <div class="card span2 g-card"><div class="label">G-kraft under hoppet</div><div class="g-chart" id="g-chart"></div>
-      <div class="g-foot"><span>Upphopp</span><span class="c-jump">Lufttid ${esc(num(e.airtime || 0, 2))} s</span><span>Landning ${esc(num(e.landing_g ?? Math.max(...e.g_trace), 1))} g</span></div></div>` : "";
+      <div class="g-foot"><span>Upphopp</span><span class="c-jump">Lufttid ${esc(num(e.airtime || 0, 2))} s</span><span id="g-landing">Landning ${esc(num(e.landing_g ?? Math.max(...e.g_trace), 1))} g</span></div></div>` : "";
 
     const mediaCard = media ? `
       <div class="card ${e ? "span2" : ""}"><div class="label">${media.kind === "video" ? "Video från åket" : "Foto från åket"}</div>
@@ -562,11 +562,24 @@
     });
   }
 
+  // Som withoutRepeat i appen: hopp före 4 dec har landningen två gånger i kurvan (en bit upprepas exakt).
+  // Bara en bit med en stöt över 2 g och minst tre olika värden, så att nollor i luften aldrig kortas.
+  function withoutRepeat(t) {
+    for (let len = Math.min(20, Math.floor(t.length / 2)); len >= 3; len--) {
+      for (let i = 0; i + 2 * len <= t.length; i++) {
+        const block = t.slice(i, i + len);
+        if (Math.max(...block) <= 2 || new Set(block).size < 3) continue;
+        if (block.every((v, k) => v === t[i + len + k])) return t.slice(0, i).concat(t.slice(i + len));
+      }
+    }
+    return t;
+  }
+
   // G-kraftskurvan ritas som i appen (GForceChart): blått band där g är lägst under lufttiden, skala minst 4 g.
   function drawG(e) {
     const box = document.getElementById("g-chart");
     if (!box) return;
-    const t = e.g_trace.map(Number), W = Math.max(240, box.clientWidth), H = 150, L = 30, T = 8, B = 8;
+    const t = withoutRepeat(e.g_trace.map(Number)), W = Math.max(240, box.clientWidth), H = 150, L = 30, T = 8, B = 8;
     // Fritt fall: den bit, lika lång som lufttiden, där summan av g är lägst.
     let best = -1;
     // 50 värden per sekund från 9 dec, 25 förut: kurvan är 1,1 s längre än lufttiden (som gTraceRate i appen).
@@ -584,6 +597,11 @@
       for (let i = peak; i < t.length; i++) if (t[i] > t[peak]) peak = i;
       if (t[peak] < e.landing_g) t[peak] = Number(e.landing_g);
     }
+    // Siffran under kurvan är aldrig lägre än toppen efter bandet (hopp före 4 dec sparade för låg landnings-g).
+    const after = best >= 0 && best + n < t.length ? Math.max(...t.slice(best + n)) : null;
+    const landing = Math.max(Number(e.landing_g ?? 0), after ?? (e.landing_g == null ? Math.max(...t) : 0));
+    const label = document.getElementById("g-landing");
+    if (label) label.textContent = `Landning ${num(landing, 1)} g`;
     // Som i appen: upp till 8 g visas 0, 1, 2 och sedan varannan, högre skalor går i jämna steg om 5 g (10 över 20 g).
     const max = Math.max(...t);
     const top = max <= 8 ? Math.max(4, Math.ceil(max / 2) * 2) : max <= 20 ? Math.ceil(max / 5) * 5 : Math.ceil(max / 10) * 10;
