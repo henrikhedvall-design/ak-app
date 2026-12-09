@@ -945,7 +945,11 @@
             return `<li${i >= 5 ? ' class="more" hidden' : ""}>${h.event_id ? `<a class="row" href="#/ak/${esc(h.event_id)}">${row}<span class="go">›</span></a>` : `<div class="row">${row}</div>`}</li>`;
           }).join("")}</ul>${u.history.length > 5 ? `<button class="history-more" id="history-more">Visa alla (${u.history.length})</button>` : ""}`}
         </div>
-      </div>`);
+      </div>
+      ${(u.diagnostics ?? []).length ? `<div class="card" style="margin-top:16px">
+        <div class="label">Felrapporter från appen</div>
+        <ul class="history">${u.diagnostics.map((d) => `<li><div class="row"><span class="dot"></span><span class="date">${day(d.at)} ${new Date(d.at).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}</span><span>${esc(d.text)}${d.version ? ` <span class="muted">· ${esc(d.version)}</span>` : ""}</span></div></li>`).join("")}</ul>
+      </div>` : ""}`);
 
     const reload = () => renderUser(id);
     const hm = document.getElementById("history-more");
