@@ -569,7 +569,9 @@
     const t = e.g_trace.map(Number), W = Math.max(240, box.clientWidth), H = 150, L = 30, T = 8, B = 8;
     // Fritt fall: den bit, lika lång som lufttiden, där summan av g är lägst.
     let best = -1;
-    const n = Math.round((e.airtime || 0) * 25);
+    // 50 värden per sekund från 9 dec, 25 förut: kurvan är 1,1 s längre än lufttiden (som gTraceRate i appen).
+    const rate = t.length / ((e.airtime || 0) + 1.1) > 37.5 ? 50 : 25;
+    const n = Math.round((e.airtime || 0) * rate);
     if (n >= 1 && t.length > n) {
       let sum = t.slice(0, n).reduce((a, b) => a + b, 0), bestSum = sum;
       best = 0;
