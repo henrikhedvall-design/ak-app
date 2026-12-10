@@ -585,7 +585,12 @@
     // 50 värden per sekund från 9 dec, 25 förut: kurvan är 1,1 s längre än lufttiden (som gTraceRate i appen).
     const rate = t.length / ((e.airtime || 0) + 1.1) > 37.5 ? 50 : 25;
     const n = Math.round((e.airtime || 0) * rate);
-    if (n >= 1 && t.length > n) {
+    // Som i appen: kurvan börjar 0,6 s före upphoppet och slutar 0,5 s efter landningen. Stämmer längden
+    // ritas bandet där lufttiden mättes, annars där g är lägst (äldre kurvor).
+    const start = Math.round(0.6 * rate);
+    if (n >= 1 && Math.abs(t.length - ((e.airtime || 0) + 1.1) * rate) <= 3 && start + n <= t.length) {
+      best = start;
+    } else if (n >= 1 && t.length > n) {
       let sum = t.slice(0, n).reduce((a, b) => a + b, 0), bestSum = sum;
       best = 0;
       for (let i = 1; i <= t.length - n; i++) { sum += t[i + n - 1] - t[i - 1]; if (sum < bestSum - 1e-9) { best = i; bestSum = sum; } }
