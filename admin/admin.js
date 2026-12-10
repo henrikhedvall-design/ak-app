@@ -974,6 +974,10 @@
       ${(u.diagnostics ?? []).length ? `<div class="card" style="margin-top:16px">
         <div class="label">Felrapporter från appen</div>
         <ul class="history">${u.diagnostics.map((d) => `<li><div class="row"><span class="dot"></span><span class="date">${day(d.at)} ${new Date(d.at).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}</span><span>${esc(d.text)}${d.version ? ` <span class="muted">· ${esc(d.version)}</span>` : ""}</span></div></li>`).join("")}</ul>
+      </div>` : ""}
+      ${(u.deleted_days ?? []).length ? `<div class="card" style="margin-top:16px">
+        <div class="label">Raderade skiddagar</div>
+        <ul class="history">${u.deleted_days.map((d) => `<li><div class="row"><span class="dot"></span><span class="date">${day(d.date)}</span><span>${esc(d.resort_name)} · ${d.runs} åk <span class="muted">· raderad ${day(d.deleted_at)}</span></span><button class="btn btn-outline btn-small" data-restore="${esc(d.id)}">Återställ</button></div></li>`).join("")}</ul>
       </div>` : ""}`);
 
     const reload = () => renderUser(id);
@@ -990,6 +994,10 @@
     root.querySelectorAll("tr[data-run]").forEach((tr) => (tr.onclick = (ev) => {
       if (ev.target.closest("button, a")) return;
       location.hash = `#/ak/${tr.dataset.run}`;
+    }));
+    root.querySelectorAll("[data-restore]").forEach((b) => (b.onclick = async () => {
+      b.disabled = true;
+      try { await api("restore_day", { day_id: b.dataset.restore }); toast("Skiddagen återställd"); reload(); } catch (e) { toast(e.message); b.disabled = false; }
     }));
     root.querySelectorAll("[data-remove]").forEach((b) => (b.onclick = () => {
       const d = u.days.find((x) => x.id === b.dataset.remove);

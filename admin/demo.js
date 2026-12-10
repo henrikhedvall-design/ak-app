@@ -111,6 +111,9 @@
         { kind: "decision", text: "Godkänd: Lufttid 1,13 s.", at: d(5), event_id: "s1" },
         { kind: "decision", text: "Avvisad: Fart 131,7 km/h. Fart i liften, inte i backen.", at: d(12), event_id: "s1" },
       ],
+      deleted_days: [
+        { id: "x1", date: d(0, 9), resort_name: "Åre", runs: 14, events: 9, deleted_at: d(0, 16) },
+      ],
     };
   }
 

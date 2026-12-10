@@ -341,6 +341,7 @@ tr.clickable:hover td { background: #FAFBFE; }
 @media (max-width: 1500px) { .user-grid { grid-template-columns: 1fr; } }
 .history { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-size: 13px; }
 .history .row { display: grid; grid-template-columns: 12px 56px 1fr auto; gap: 6px; line-height: 1.4; color: inherit; }
+.history .row:has(.btn) { align-items: center; }
 .history a.row { margin: -6px -8px; padding: 6px 8px; border-radius: 10px; }
 .history a.row:hover, .history a.row:active { background: var(--soft); }
 .history .go { color: var(--ink-muted); font-weight: 700; padding-left: 6px; }
