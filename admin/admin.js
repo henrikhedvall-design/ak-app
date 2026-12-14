@@ -6,7 +6,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
   const root = document.getElementById("app");
-  const state = { me: null, queue: [], queueFilter: "all", users: [], userFilter: "all", userQuery: "" };
+  const state = { me: null, queue: [], queueFilter: "all", users: [], resorts: [], userFilter: "all", userQuery: "", userResort: "" };
 
   // MARK: Hjälp
 
@@ -499,21 +499,46 @@
     bind("suspend", () => suspendDialog(u, () => renderCase(key, fromUser)));
   }
 
-  // Höjdkurvan som i appen: turkos linje, det högsta åket markerat (curve.hi = [från, till] i index).
+  // Höjdkurvan som i appen (AltitudeChart): tonad fyllnad, hela dagen tunn och tonad, åken i full färg,
+  // prick och höjd på det högsta åkets topp (curve.hi = [från, till] i index).
   function drawAltitude(d) {
     const box = document.getElementById("alt-chart");
     if (!box) return;
-    const a = d.curve.alt.map(Number), W = Math.max(240, box.clientWidth), H = 150, L = 48, T = 8, B = 8;
+    const a = d.curve.alt.map(Number), n = a.length, W = Math.max(240, box.clientWidth), H = 170, L = 48, B = 8;
     const lo = Math.min(...a), hi = Math.max(lo + 1, ...a);
-    const x = (i) => L + (i / (a.length - 1)) * (W - L - 4);
+    const T = 8 + (H - 16) * 0.155 / 1.155; // luft över översta linjen så höjden får plats
+    const x = (i) => L + (i / (n - 1)) * (W - L - 6);
     const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
     const grid = [0, 1, 2, 3].map((k) => lo + (hi - lo) * k / 3);
-    const band = Array.isArray(d.curve.hi) && d.curve.hi.length === 2
-      ? `<rect x="${x(d.curve.hi[0])}" y="${T}" width="${Math.max(2, x(d.curve.hi[1]) - x(d.curve.hi[0]))}" height="${H - T - B}" fill="#0FB5A5" opacity="0.2"/>` : "";
+    const pts = (from, to) => a.slice(from, to + 1).map((v, i) => `${x(from + i)},${y(v)}`).join(" ");
+    // Åken: från toppen vid starten ner till botten.
+    const t0 = Date.parse(d.curve.start), step = (d.curve.step || 60) * 1000;
+    const parts = (d.runs || []).map((r) => {
+      let s = Math.round((Date.parse(r.time) - t0) / step);
+      if (!(s >= 0 && s < n - 1)) return null;
+      while (s > 0 && a[s - 1] > a[s]) s--;
+      let e = Math.min(n - 1, s + Math.max(1, Math.ceil((r.seconds || 0) * 1000 / step)));
+      while (e < n - 1 && a[e + 1] < a[e]) e++;
+      return [s, e];
+    }).filter(Boolean);
+    if (!parts.length && Array.isArray(d.curve.hi) && d.curve.hi.length === 2) parts.push(d.curve.hi);
+    let dot = "";
+    if (Array.isArray(d.curve.hi) && d.curve.hi.length === 2) {
+      let p = Math.max(0, Math.min(n - 1, d.curve.hi[0]));
+      for (let i = p; i <= Math.min(n - 1, d.curve.hi[1]); i++) if (a[i] > a[p]) p = i;
+      const cx = Math.min(Math.max(x(p), L + 6), W - 6), cy = y(a[p]);
+      const label = `${Math.round(a[p]).toLocaleString("sv-SE")} möh`;
+      const tx = Math.min(Math.max(cx, L + label.length * 3.2), W - label.length * 3.2);
+      dot = `<circle cx="${cx}" cy="${cy}" r="3.75" fill="#fff" stroke="#0FB5A5" stroke-width="2.5"/>
+      <text x="${tx}" y="${cy - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="#5B6685">${label}</text>`;
+    }
     box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      <defs><linearGradient id="alt-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0FB5A5" stop-opacity="0.34"/><stop offset="1" stop-color="#0FB5A5" stop-opacity="0"/></linearGradient></defs>
       ${grid.map((v) => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#E3E8F2"/><text x="0" y="${y(v) + 4}" font-size="11" fill="#5B6685">${Math.round(v).toLocaleString("sv-SE")} m</text>`).join("")}
-      ${band}
-      <polyline fill="none" stroke="#0FB5A5" stroke-width="2" stroke-linejoin="round" points="${a.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>
+      <polygon fill="url(#alt-fill)" points="${x(0)},${y(lo)} ${pts(0, n - 1)} ${x(n - 1)},${y(lo)}"/>
+      <polyline fill="none" stroke="#0FB5A5" stroke-opacity="0.4" stroke-width="1.5" stroke-linejoin="round" points="${pts(0, n - 1)}"/>
+      ${parts.map(([s, e]) => `<polyline fill="none" stroke="#0FB5A5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts(s, e)}"/>`).join("")}
+      ${dot}
     </svg>`;
   }
 
@@ -866,21 +891,34 @@
 
   async function renderUsers() {
     loading("users");
-    state.users = (await api("users")).users;
+    const res = await api("users");
+    state.users = res.users;
+    state.resorts = res.resorts || [];
     drawUsers();
   }
 
   function drawUsers() {
-    const all = state.users;
+    // Ortsfiltret: bara de som har en skiddag på vald ort. Orterna sorteras efter antal åkare.
+    const riders = (id) => state.users.filter((u) => u.resorts && u.resorts[id]).length;
+    const resorts = state.resorts.map((r) => ({ ...r, n: riders(r.id) })).filter((r) => r.n > 0)
+      .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "sv"));
+    const resort = resorts.find((r) => r.id === state.userResort) || null;
+    const all = resort ? state.users.filter((u) => u.resorts && u.resorts[resort.id]) : state.users;
     const susp = all.filter(suspended);
     const q = state.userQuery.toLowerCase();
     const shown = (state.userFilter === "suspended" ? susp : all)
       .filter((u) => !q || u.name.toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q));
     const chip = (id, label, n) => `<button class="chip ${state.userFilter === id ? "on" : ""}" data-filter="${id}">${label} <span class="n">${n.toLocaleString("sv-SE")}</span></button>`;
+    const sub = resort
+      ? `${all.length.toLocaleString("sv-SE")} har åkt i ${esc(resort.name)} · ${susp.length} ${susp.length === 1 ? "avstängd" : "avstängda"}`
+      : `${all.length.toLocaleString("sv-SE")} användare · ${susp.length} avstängda`;
     shell("users", `
       <h1 class="page display">Användare</h1>
-      <p class="sub">${all.length.toLocaleString("sv-SE")} användare · ${susp.length} avstängda</p>
+      <p class="sub">${sub}</p>
       <div class="toolbar"><input class="search" id="q" placeholder="Sök på namn eller e-post" value="${esc(state.userQuery)}">
+        ${resorts.length ? `<label class="resort-pick"><select id="resort" aria-label="Ort">
+          <option value="">Alla orter</option>${resorts.map((r) => `<option value="${esc(r.id)}" ${resort && r.id === resort.id ? "selected" : ""}>${esc(r.name)} (${r.n.toLocaleString("sv-SE")})</option>`).join("")}
+        </select><span class="resort-name">${esc(resort ? resort.name : "Alla orter")}</span></label>` : ""}
         <div class="chips">${chip("all", "Alla", all.length)}${chip("suspended", "Avstängda", susp.length)}</div></div>
       <div class="table-card"><div class="table-wrap">
         ${shown.length === 0 ? '<div class="empty">Ingen användare matchar.</div>' : `
@@ -891,7 +929,7 @@
               <td><div class="cell-user">${avatar(u.name, u.avatar)}<div>${esc(u.name)}<div class="email">${esc(realEmail(u) || "")}</div></div></div></td>
               <td>${esc(providerName(u.provider))}</td>
               <td>${u.age} år</td>
-              <td>${u.days}</td>
+              <td>${resort ? u.resorts[resort.id] : u.days}</td>
               <td class="muted">${lastActive(u.last_active_at)}</td>
               <td>${suspended(u) ? `<span class="tag dot suspended">Avstängd${forever(u.suspended_until) ? "" : ` ${Math.ceil((new Date(u.suspended_until) - Date.now()) / 86400000)} d`}</span>` : '<span class="tag dot active">Aktiv</span>'}</td>
               <td><div class="actions"><a class="btn btn-outline btn-small" href="#/anvandare/${esc(u.id)}">Öppna</a></div></td>
@@ -908,6 +946,8 @@
       again.focus();
       again.setSelectionRange(pos, pos);
     };
+    const pick = document.getElementById("resort");
+    if (pick) pick.onchange = () => { state.userResort = pick.value; drawUsers(); };
     root.querySelectorAll("[data-filter]").forEach((b) => (b.onclick = () => { state.userFilter = b.dataset.filter; drawUsers(); }));
     root.querySelectorAll("tr[data-id]").forEach((tr) => (tr.onclick = (e) => {
       if (e.target.closest("a, button")) return;

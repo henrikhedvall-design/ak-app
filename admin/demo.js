@@ -29,7 +29,9 @@
     ["u4", "Ida Norén", "ida.noren@hotmail.com", "google", 28, 14, ago(1440), null],
     ["u8", "Nils Åberg", "nils.a@icloud.com", "apple", 15, 3, ago(5 * 1440), new Date(Date.now() + 4 * 86400000).toISOString()],
     ["u7", "Kalle Persson", "kalle.p@gmail.com", "google", 21, 9, ago(1440), null],
-  ].map(([id, name, email, provider, age, days, last, susp]) => ({ id, name, email, provider, age, days, last_active_at: last, suspended_until: susp, avatar: null }));
+  ].map(([id, name, email, provider, age, days, last, susp], i) => ({ id, name, email, provider, age, days, last_active_at: last, suspended_until: susp, avatar: null,
+    resorts: i % 3 === 0 ? { are: days } : i % 3 === 1 ? { are: Math.ceil(days / 2), salen: Math.floor(days / 2) || 1 } : { salen: days } }));
+  const resorts = [{ id: "are", name: "Åre/Duved" }, { id: "salen", name: "Sälen" }];
 
   // Summa i kön Summor: dagens kurva, åk och turer (samma form som serverns loadDaySum).
   function sumFor(row) {
@@ -41,8 +43,8 @@
         fall_ner: 48200, fall_upp: 180, run_s: 15000, run_m: 287000, airtime: 4.2, spin_halves: 4, flips: 1, highest_run: 980,
         status: "under_review", signal: row.signal, decision_reason: null, track, post_hidden: false,
         value: { value: row.value, board: row.board },
-        curve: { start: today(9, 0), step: 300, alt, hi: [30, 34] },
-        runs: [{ time: today(11, 24), drop: 980, meters: 2100, seconds: 420 }, { time: today(10, 2), drop: 640, meters: 1800, seconds: 380 }],
+        curve: { start: today(9, 0), step: 300, alt, hi: [24, 29] },
+        runs: [{ time: today(11, 0), drop: 980, meters: 2100, seconds: 1500 }, { time: today(12, 35), drop: 640, meters: 1800, seconds: 1500 }],
         tours: [{ time: today(13, 10), gain: 180, seconds: 2400, steps: 3120, pts: track.slice(10, 20) }],
       },
       user: { id: row.user_id, name: row.name, age: 17, created_at: "2026-11-03T10:00:00Z", avatar: null, suspended_until: null, runs: 42, days: 12, records: 3, rejected: 1 },
@@ -123,7 +125,7 @@
       case "me": return { email: "admin@exempel.se", name: "Henrik H", queue: rows.length };
       case "queue": return { rows };
       case "case": return caseFor(body.key);
-      case "users": return { users };
+      case "users": return { users, resorts };
       case "user": return user(body.user_id);
       default: return { ok: true };
     }
