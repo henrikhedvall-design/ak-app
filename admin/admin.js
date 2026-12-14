@@ -517,12 +517,25 @@
     </svg>`;
   }
 
-  function drawSumMap(d) {
-    const map = L.map("map", { zoomControl: true, scrollWheelZoom: true, touchZoom: true, attributionControl: true });
-    L.tileLayer("https://api.maptiler.com/maps/winter-v2/256/{z}/{x}/{y}@2x.png?key=28L7vi5wrSn8AXfjd9ez", {
+  // Samma vinterkarta som i appen (MapTiler Winter, bygger på OpenStreetMap). Ritas med MapTilers egen
+  // kartmotor (vendor/maptiler-leaflet.js), så att MapTiler räknar ett besök som en session i stället för
+  // fyra anrop per kartruta (14 dec). Saknas motorn används bildrutorna som förut.
+  function winterLayer(map) {
+    const key = "28L7vi5wrSn8AXfjd9ez";
+    if (window.akMaptiler) {
+      // Kartmotorn skriver själv ut en längre källtext: utan "Leaflet" framför ryms den på en rad.
+      map.attributionControl.setPrefix(false);
+      return new akMaptiler.MaptilerLayer({ apiKey: key, style: "winter-v2", language: akMaptiler.Language.STYLE_LOCK });
+    }
+    return L.tileLayer(`https://api.maptiler.com/maps/winter-v2/256/{z}/{x}/{y}@2x.png?key=${key}`, {
       maxZoom: 18,
       attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">© MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>',
-    }).addTo(map);
+    });
+  }
+
+  function drawSumMap(d) {
+    const map = L.map("map", { zoomControl: true, scrollWheelZoom: true, touchZoom: true, attributionControl: true });
+    winterLayer(map).addTo(map);
     const line = L.polyline(trackSegments(d.track), { color: "#0B1533", weight: 3, opacity: 0.8 }).addTo(map);
     for (const t of d.tours || []) {
       if (Array.isArray(t.pts) && t.pts.length > 1) L.polyline(t.pts, { color: "#0FB5A5", weight: 4, dashArray: "6 4" }).addTo(map);
@@ -661,11 +674,7 @@
     if (!window.L) return;
     // Zooma med + och −, scrollhjulet eller nyp, och dra för att flytta.
     const map = L.map("map", { zoomControl: true, scrollWheelZoom: true, touchZoom: true, attributionControl: true }).setView([e.lat, e.lon], 15);
-    // Samma vinterkarta som i appen (MapTiler Winter, bygger på OpenStreetMap).
-    L.tileLayer("https://api.maptiler.com/maps/winter-v2/256/{z}/{x}/{y}@2x.png?key=28L7vi5wrSn8AXfjd9ez", {
-      maxZoom: 18,
-      attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">© MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>',
-    }).addTo(map);
+    winterLayer(map).addTo(map);
     if (Array.isArray(e.track) && e.track.length > 1) {
       // En linje per åk: där punkterna ligger mer än 200 m isär börjar ett nytt åk, så att liften
       // mellan åken inte ritas (samma regel som appen, mapSegments).
