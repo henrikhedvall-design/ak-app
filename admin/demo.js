@@ -43,6 +43,7 @@
         fall_ner: 48200, fall_upp: 180, run_s: 15000, run_m: 287000, airtime: 4.2, spin_halves: 4, flips: 1, highest_run: 980,
         status: "under_review", signal: row.signal, decision_reason: null, track, post_hidden: false,
         value: { value: row.value, board: row.board },
+        day: [{ day_id: "d1", category: "fallhojd", board: "Fallhöjd", text: "48 200 m" }, { id: "s1", category: "speed", board: "Fart", text: "92,4 km/h", status: "approved" }, { id: "j1", category: "jump", board: "Lufttid", text: "1,84 s", status: "under_review" }],
         curve: { start: today(9, 0), step: 300, alt, hi: [24, 29] },
         runs: [{ time: today(11, 0), drop: 980, meters: 2100, seconds: 1500 }, { time: today(12, 35), drop: 640, meters: 1800, seconds: 1500 }],
         tours: [{ time: today(13, 10), gain: 180, seconds: 2400, steps: 3120, pts: track.slice(10, 20) }],
@@ -57,7 +58,7 @@
     const isReport = row.type === "report";
     const shown = isReport ? { jump: "1,26 s", speed: "84,8 km/h", rotation: "540°" }[row.category] : row.value;
     const event = row.category ? {
-      day: [{ id: "s1", category: "speed", board: "Fart", text: "92,4 km/h", status: "approved" }, { id: "e-" + row.case_no, category: "jump", board: "Lufttid", text: "1,84 s", status: "under_review" }, { id: "r1", category: "rotation", board: "Rotation", text: "720°", status: "approved" }],
+      day: [{ day_id: "d1", category: "fallhojd", board: "Fallhöjd", text: "12 480 m" }, { id: "s1", category: "speed", board: "Fart", text: "92,4 km/h", status: "approved" }, { id: "e-" + row.case_no, category: "jump", board: "Lufttid", text: "1,84 s", status: "under_review" }, { id: "r1", category: "rotation", board: "Rotation", text: "720°", status: "approved" }],
       id: "e-" + row.case_no, case_no: row.case_no, category: row.category, board: row.board,
       title: { jump: "Lufttid", speed: "Fart", rotation: "Rotation" }[row.category] + " " + shown,
       value_text: shown, value: parseFloat(shown.replace(",", ".")), airtime: row.category === "jump" ? 1.8 : 1.1,

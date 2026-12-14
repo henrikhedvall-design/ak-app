@@ -282,6 +282,13 @@
 
   // MARK: Ärende
 
+  // Dagens grenar: Fallhöjd (dagens summa) och dagens bästa åk i varje gren, för att växla mellan dem.
+  function dayTabsRow(day, on) {
+    if (!Array.isArray(day) || day.length < 2) return "";
+    return `
+      <div class="day-tabs">${day.map((d) => `<a class="day-tab${on(d) ? " on" : ""}" href="${d.day_id ? `#/summa/${esc(d.day_id)}` : `#/ak/${esc(d.id)}`}"><span class="ttl">${esc(d.board)}</span><b>${esc(d.text)}</b></a>`).join("")}</div>`;
+  }
+
   // fromUser: åket öppnat från användarens sida (Senaste dagar), inte från granskningskön.
   async function renderCase(key, fromUser = false) {
     const nav = fromUser ? "users" : "queue";
@@ -359,8 +366,7 @@
     }
 
     // Dagens bästa i varje gren: växla mellan dem utan att gå tillbaka till användaren.
-    const dayTabs = fromUser && e && (e.day || []).length > 1 ? `
-      <div class="day-tabs">${e.day.map((d) => `<a class="day-tab${d.id === e.id ? " on" : ""}" href="#/ak/${esc(d.id)}"><span class="ttl">${esc(d.board)}</span><b>${esc(d.text)}</b></a>`).join("")}</div>` : "";
+    const dayTabs = fromUser && e ? dayTabsRow(e.day, (d) => d.id === e.id) : "";
 
     const crumbs = fromUser
       ? `<a href="#/anvandare">‹ Användare</a><span>/</span><a href="#/anvandare/${esc(u?.id)}">${esc(u?.name || "")}</a><span>/</span><span>${esc(e ? `${e.board} ${e.value_text}` : "Åk")}</span>`
@@ -470,6 +476,7 @@
       <div class="case-head"><h1 class="display">${r ? "Fallhöjdsinlägg" : "Dagens summa"}</h1>${tag(statusText)}${d.signal ? `<span class="tag neutral">${esc(d.signal)}</span>` : ""}</div>
       <div class="case-meta">${avatar(u?.name, u?.avatar)}<strong><a href="#/anvandare/${esc(u?.id)}" style="color:inherit">${esc(u?.name || "")}</a></strong>
         <span class="meta-sep">·</span><span class="meta-text">${esc(d.resort_name)} · ${longDay(d.date)}</span></div>
+      ${fromUser ? dayTabsRow(d.day, (x) => !!x.day_id) : ""}
       <div class="case-grid">
         ${valueCard}${mapCard}${curveCard}
         <div class="case-side">
@@ -974,7 +981,7 @@
     };
     // Varje värde länkar till åket; klick på raden i övrigt öppnar dagens första åk.
     const cell = (x) => (x ? `<a class="run-link" href="#/ak/${esc(x.id)}">${esc(x.text)}</a>` : "–");
-    const sumCell = (x) => (x ? `<a class="run-link" href="#/arende/s/${esc(x.day_id)}">${esc(x.text)}</a>` : "–");
+    const sumCell = (x) => (x ? `<a class="run-link" href="#/summa/${esc(x.day_id)}">${esc(x.text)}</a>` : "–");
     shell("users", `
       <div class="crumbs"><a href="#/anvandare">‹ Användare</a><span>/</span><span>${esc(u.name)}</span></div>
       <div class="card profile-card">
@@ -1065,6 +1072,7 @@
       else if (h === "anvandare") await renderUsers();
       else if (h.startsWith("anvandare/")) await renderUser(h.slice("anvandare/".length));
       else if (h.startsWith("ak/")) await renderCase(`e/${h.slice("ak/".length)}`, true);
+      else if (h.startsWith("summa/")) await renderCase(`s/${h.slice("summa/".length)}`, true);
       else await renderQueue();
       refreshCount().then(() => {
         const c = root.querySelector(".nav .count");
