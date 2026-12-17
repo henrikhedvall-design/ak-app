@@ -682,7 +682,8 @@
     // Som appen (Scoring.height): högsta punkten över linjen mellan upphopp och landning.
     const h = (g * t * t) / 8;
     const parts = [`ca ${h.toFixed(1).replace(".", ",")} m högt`];
-    if (e.takeoff_speed_kmh) parts.push(`ca ${Math.round((e.takeoff_speed_kmh / 3.6) * t)} m långt`);
+    // Som appen (Scoring.length): 90 % av farten vid upphoppet är farten framåt (jump_forward_share, Henrik 17 dec).
+    if (e.takeoff_speed_kmh) parts.push(`ca ${Math.round((e.takeoff_speed_kmh / 3.6) * 0.9 * t)} m långt`);
     return parts.join(" · ");
   }
 
