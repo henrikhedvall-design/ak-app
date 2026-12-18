@@ -683,11 +683,15 @@
     const h = (g * t * t) / 8;
     const parts = [`ca ${h.toFixed(1).replace(".", ",")} m högt`];
     // Som appen (Scoring.length, Henrik 18 dec): av farten vid upphoppet går g·t/2 uppåt, resten framåt
-    // (minst 60 % av farten), och 3 % dras av för rampens broms och luftmotståndet.
+    // (minst jump_forward_min_share av farten), och jump_length_trim räknas av det (rampens broms, luftmotstånd).
+    // Gränserna kommer från servern med "me"; 0,97 och 0,6 är reserv.
     if (e.takeoff_speed_kmh) {
+      const lim = (state.me && state.me.limits) || {};
+      const trim = lim.jump_length_trim > 0 ? lim.jump_length_trim : 0.97;
+      const floor = lim.jump_forward_min_share > 0 ? lim.jump_forward_min_share : 0.6;
       const v = e.takeoff_speed_kmh / 3.6, up = (g * t) / 2;
-      const forward = Math.max(Math.sqrt(Math.max(v * v - up * up, 0)), 0.6 * v);
-      parts.push(`ca ${Math.round(forward * 0.97 * t)} m långt`);
+      const forward = Math.max(Math.sqrt(Math.max(v * v - up * up, 0)), floor * v);
+      parts.push(`ca ${Math.round(forward * trim * t)} m långt`);
     }
     return parts.join(" · ");
   }
