@@ -252,8 +252,8 @@ tr.clickable:hover td { background: #FAFBFE; }
 .case-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .case-head h1 { font-size: 30px; margin: 0; }
 .case-meta { display: flex; align-items: center; gap: 8px; color: var(--ink-muted); margin: 12px 0 24px; flex-wrap: wrap; }
-.day-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: -8px 0 20px; max-width: 700px; }
-.day-tab { display: grid; gap: 2px; padding: 10px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); white-space: nowrap; }
+.day-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 20px; max-width: 700px; }
+.day-tab { flex: 1 1 auto; display: grid; gap: 2px; padding: 10px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); white-space: nowrap; }
 .day-tab .ttl { color: var(--ink-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .day-tab b { font-size: 15px; font-weight: 700; }
 .day-tab.on { border-color: var(--ink); }
@@ -407,6 +407,8 @@ tr.clickable:hover td { background: #FAFBFE; }
   .pb-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 760px) {
+  .day-tabs { gap: 6px; }
+  .day-tab { padding: 10px 8px 10px 10px; }
   .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; min-height: 100dvh; background: var(--bg); }
   .sidebar {
     /* iOS 26 lägger alltid en mjuk oskärpa strax under klockan i hemskärmsappar. Toppraden har därför
