@@ -264,6 +264,7 @@
         if (ok) { await api("keep", { key }); await slideOut(key, true, "Inget fel"); }
         else if (kind === "media") { await api("remove_media", { media_id: id }); await slideOut(key, false, "Borttaget"); }
         else if (kind === "avatar") { await api("remove_avatar", { user_id: id }); await slideOut(key, false, "Borttagen"); }
+        else if (kind === "user") { setBusy(btn, false); location.hash = `#/arende/${key}`; return; }
         else if (kind === "day") { setBusy(btn, false); return rejectSumDialog({ id, value: row.value, board: "Fallhöjd", place: row.place, time: row.time, user: row.name }, async () => { await slideOut(key, false, "Avvisat"); await afterDecision(key)(); }); }
         else { setBusy(btn, false); return rejectDialog({ id, title: row.value, category: row.category, value: row.value, place: row.place, user: row.name }, async () => { await slideOut(key, false, "Borttaget"); await afterDecision(key)(); }); }
       }
@@ -305,7 +306,7 @@
     const next = fromUser ? null : state.queue[idx + 1] || state.queue.find((q) => q.key !== key);
     const caseNo = r ? r.case_no : e?.case_no;
     const queueRow = state.queue.find((q) => q.key === key);
-    const title = r && r.kind === "avatar" ? "Profilbild" : r && r.kind === "media" ? `${c.media[0]?.kind === "photo" ? "Foto" : "Video"}${e ? ` · ${e.title}` : ""}` : e?.title;
+    const title = r && r.kind === "avatar" ? "Profilbild" : r && r.kind === "user" ? "Konto" : r && r.kind === "media" ? `${c.media[0]?.kind === "photo" ? "Foto" : "Video"}${e ? ` · ${e.title}` : ""}` : e?.title;
     const status = queueRow?.status || e?.status;
     const signal = queueRow?.signal || e?.signal;
     const media = c.media[0];
@@ -335,7 +336,9 @@
         ${media.filter_status === "flagged" ? `<span class="tag dot rejected">Bildfilter: ${esc(media.filter_label || "flaggad")}${media.filter_score ? ` ${Math.round(media.filter_score * 100)} %` : ""}</span>` : media.filter_status === "ok" ? '<span class="tag dot approved">Bildfilter ok</span>' : '<span class="tag dot private">Bildfilter av</span>'}</div>
       </div>` : "";
 
-    const avatarCard = r && r.kind === "avatar" ? `<div class="card"><div class="label">Profilbild</div>${avatar(u?.name, u?.avatar, "xl")}</div>` : "";
+    const avatarCard = r && r.kind === "avatar" ? `<div class="card"><div class="label">Profilbild</div>${avatar(u?.name, u?.avatar, "xl")}</div>`
+      // 1.1: ett konto rapporterat från profilen (falskt namn, fusk, annat). Öppna användaren för att se allt.
+      : r && r.kind === "user" ? `<div class="card"><div class="label">Rapporterat konto</div>${avatar(u?.name, u?.avatar, "xl")}<p><a href="#/anvandare/${esc(u?.id)}">Öppna ${esc(u?.name || "användaren")}</a></p></div>` : "";
 
     const reportsCard = r ? `
       <div class="card ${e ? "span2" : ""}"><div class="label">Rapporter</div>
@@ -356,6 +359,11 @@
         <button class="btn btn-red-soft big-btn" id="reject">Avvisa</button>
         <hr>
         ${media && media.kind === "video" ? '<button class="btn btn-outline" id="remove-media">Ta bort video</button>' : media ? '<button class="btn btn-outline" id="remove-media">Ta bort foto</button>' : ""}
+        <button class="btn btn-red-soft" id="suspend">Stäng av användare</button>`;
+    } else if (r.kind === "user") {
+      decision = `
+        <button class="btn btn-green" id="keep">Inget fel</button>
+        <hr>
         <button class="btn btn-red-soft" id="suspend">Stäng av användare</button>`;
     } else {
       decision = `

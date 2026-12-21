@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Åk med mig i Åk!</title>
+<meta name="description" content="Du är inbjuden till skidappen Åk!. Hämta appen och lägg till din kompis som vän.">
+<meta property="og:title" content="Åk med mig i Åk!">
+<meta property="og:description" content="Fallhöjd, fart, hopp och snurr med telefonen i fickan. Se när kompisarna är i backen.">
+<meta property="og:image" content="https://henrikhedvall-design.github.io/ak-app/admin/icon-512.png">
+<link rel="apple-touch-icon" href="../admin/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+  body { background: var(--bg); }
+  .inbjudan { max-width: 440px; margin: 0 auto; padding: 48px 20px 40px; text-align: center; }
+  .ikon { width: 88px; height: 88px; border-radius: 20px; display: block; margin: 0 auto 24px; }
+  .inbjudan h1 { font-size: 34px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.5px; }
+  .inbjudan .ingress { color: var(--muted); font-size: 15px; margin: 0 0 20px; }
+  .kort { background: var(--surface); border-radius: 20px; padding: 16px; margin: 12px 0; display: flex; gap: 12px;
+          align-items: center; text-align: left; box-shadow: 0 4px 16px rgba(10, 20, 51, 0.06); }
+  .kort .bubbla { width: 44px; height: 44px; border-radius: 50%; background: rgba(45, 91, 255, 0.12); color: var(--glacier);
+          display: flex; align-items: center; justify-content: center; flex: none; }
+  .kort strong { display: block; font-size: 17px; line-height: 1.3; }
+  .kort span { color: var(--muted); font-size: 13px; }
+  .knapp { display: block; margin: 28px 0 0; background: #2d5bff; color: #fff; text-decoration: none; font-weight: 700;
+          font-size: 16px; padding: 16px; border-radius: 28px; box-shadow: 0 4px 0 #0b1533; }
+</style>
+</head>
+<body>
+<main class="inbjudan">
+  <img class="ikon" src="../admin/icon-192.png" alt="Åk!">
+  <h1 id="rubrik">Du är inbjuden till Åk!</h1>
+  <p class="ingress" id="ingress">Hämta appen och lägg till din kompis som vän där.</p>
+
+  <div class="kort">
+    <div class="bubbla"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/></svg></div>
+    <div><strong>Fallhöjd</strong><span>Se hur många höjdmeter du åkt.</span></div>
+  </div>
+  <div class="kort">
+    <div class="bubbla"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+    <div><strong>Fart, hopp och snurr</strong><span>Mät dina åk och tävla på topplistan.</span></div>
+  </div>
+  <div class="kort">
+    <div class="bubbla"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/></svg></div>
+    <div><strong>Vänner</strong><span>Se när kompisarna är i backen.</span></div>
+  </div>
+
+  <a class="knapp" id="hamta" href="" hidden>Hämta Åk! i App Store</a>
+</main>
+<script>
+  // Länken till Åk! i App Store. Knappen visas först när länken är ifylld.
+  var APP_STORE = "";
+  if (APP_STORE) { var k = document.getElementById("hamta"); k.href = APP_STORE; k.hidden = false; }
+  // Namnet kommer från länken (?n=Alva). Det skrivs som text, aldrig som HTML.
+  var n = (new URLSearchParams(location.search).get("n") || "").trim().slice(0, 40);
+  if (n) {
+    document.getElementById("rubrik").textContent = n + " bjuder in dig till Åk!";
+    document.getElementById("ingress").textContent = "Hämta appen och lägg till " + n + " som vän där.";
+  }
+</script>
+</body>
+</html>
