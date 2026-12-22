@@ -644,7 +644,11 @@
     const start = Math.round(0.6 * rate);
     // Hopp vars lufttid förlängts till smällen (22 dec) har en kurva som är upp till 0,2 s kortare.
     const extra = t.length - ((e.airtime || 0) + 1.1) * rate;
-    if (n >= 1 && extra <= 3 && extra >= (rate === 50 ? -11 : -3) && start + n <= t.length) {
+    // Volter vars start flyttats till före ett skak (22 dec): g är redan nära 0 där den tidigare starten hamnar.
+    const early = start + Math.round(extra);
+    if (n >= 1 && rate === 50 && extra < -3 && extra >= -13 && early + n <= t.length && t.slice(early, early + 3).every((v) => v < 0.4)) {
+      best = early;
+    } else if (n >= 1 && extra <= 3 && extra >= (rate === 50 ? -11 : -3) && start + n <= t.length) {
       best = start;
     } else if (n >= 1 && t.length > n) {
       let sum = t.slice(0, n).reduce((a, b) => a + b, 0), bestSum = sum;
