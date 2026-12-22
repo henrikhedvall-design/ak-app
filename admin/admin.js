@@ -561,7 +561,8 @@
   // kartmotor (vendor/maptiler-leaflet.js), så att MapTiler räknar ett besök som en session i stället för
   // fyra anrop per kartruta (14 dec). Saknas motorn används bildrutorna som förut.
   function winterLayer(map) {
-    const key = "28L7vi5wrSn8AXfjd9ez";
+    // Egen nyckel (Åk admin), låst till henrikhedvall-design.github.io. Appen har en annan.
+    const key = "2JmfdFkSjOwNyc7yp53S";
     if (window.akMaptiler) {
       // Kartmotorn skriver själv ut en längre källtext: utan "Leaflet" framför ryms den på en rad.
       map.attributionControl.setPrefix(false);
