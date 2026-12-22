@@ -642,7 +642,9 @@
     // Som i appen: kurvan börjar 0,6 s före upphoppet och slutar 0,5 s efter landningen. Stämmer längden
     // ritas bandet där lufttiden mättes, annars där g är lägst (äldre kurvor).
     const start = Math.round(0.6 * rate);
-    if (n >= 1 && Math.abs(t.length - ((e.airtime || 0) + 1.1) * rate) <= 3 && start + n <= t.length) {
+    // Hopp vars lufttid förlängts till smällen (22 dec) har en kurva som är upp till 0,2 s kortare.
+    const extra = t.length - ((e.airtime || 0) + 1.1) * rate;
+    if (n >= 1 && extra <= 3 && extra >= (rate === 50 ? -11 : -3) && start + n <= t.length) {
       best = start;
     } else if (n >= 1 && t.length > n) {
       let sum = t.slice(0, n).reduce((a, b) => a + b, 0), bestSum = sum;
