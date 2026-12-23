@@ -651,7 +651,7 @@
       let hit = t.indexOf(Math.max(...t));
       while (hit > 0 && t[hit - 1] > 0.6) hit--;
       if (hit > 0) { best = 0; n = hit; }
-    } else if (n >= 1 && rate === 50 && extra < -3 && extra >= -13 && early + n <= t.length && t.slice(early, early + 3).every((v) => v < 0.4)) {
+    } else if (n >= 1 && rate === 50 && extra < -3 && extra >= -26 && early + n <= t.length && t.slice(early, early + 3).every((v) => v < 0.4)) {
       best = early;
     } else if (n >= 1 && extra <= 3 && extra >= (rate === 50 ? -11 : -3) && start + n <= t.length) {
       best = start;
