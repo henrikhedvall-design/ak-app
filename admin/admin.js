@@ -934,6 +934,16 @@
     drawUsers();
   }
 
+  // Åkare per appversion, nyast först (Henrik 24 dec). Följer vald ort. Demokontot räknas inte.
+  function versionCard(users) {
+    const count = new Map();
+    for (const u of users) if (!u.demo) count.set(u.version || "", (count.get(u.version || "") || 0) + 1);
+    if (![...count.keys()].some(Boolean)) return "";
+    const rows = [...count].sort(([a], [b]) => (!a) - (!b) || b.localeCompare(a, "sv", { numeric: true }));
+    return `<div class="card versions"><div class="label">Åkare per version</div>
+      <ul>${rows.map(([v, n]) => `<li><span class="muted">${esc(v || "Okänd")}</span><strong>${n.toLocaleString("sv-SE")}</strong></li>`).join("")}</ul></div>`;
+  }
+
   function drawUsers() {
     // Ortsfiltret: bara de som har en skiddag på vald ort. Orterna sorteras efter antal åkare.
     const riders = (id) => state.users.filter((u) => u.resorts && u.resorts[id]).length;
@@ -957,6 +967,7 @@
           <option value="">Alla orter</option>${resorts.map((r) => `<option value="${esc(r.id)}" ${resort && r.id === resort.id ? "selected" : ""}>${esc(r.name)} (${r.n.toLocaleString("sv-SE")})</option>`).join("")}
         </select><span class="resort-name">${esc(resort ? resort.name : "Alla orter")}</span></label>` : ""}
         <div class="chips">${chip("all", "Alla", all.length)}${chip("suspended", "Avstängda", susp.length)}</div></div>
+      ${versionCard(all)}
       <div class="table-card"><div class="table-wrap">
         ${shown.length === 0 ? '<div class="empty">Ingen användare matchar.</div>' : `
         <table class="stack users-table">

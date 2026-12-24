@@ -30,7 +30,7 @@
     ["u8", "Nils Åberg", "nils.a@icloud.com", "apple", 15, 3, ago(5 * 1440), new Date(Date.now() + 4 * 86400000).toISOString()],
     ["u7", "Kalle Persson", "kalle.p@gmail.com", "google", 21, 9, ago(1440), null],
   ].map(([id, name, email, provider, age, days, last, susp], i) => ({ id, name, email, provider, age, days, last_active_at: last, suspended_until: susp, avatar: null,
-    resorts: i % 3 === 0 ? { are: days } : i % 3 === 1 ? { are: Math.ceil(days / 2), salen: Math.floor(days / 2) || 1 } : { salen: days } }));
+    version: ["1.1.1", "1.1", "1.1", "1.0.4", "1.0.4", "1.0.2", null][i % 7], resorts: i % 3 === 0 ? { are: days } : i % 3 === 1 ? { are: Math.ceil(days / 2), salen: Math.floor(days / 2) || 1 } : { salen: days } }));
   const resorts = [{ id: "are", name: "Åre/Duved" }, { id: "salen", name: "Sälen" }];
 
   // Summa i kön Summor: dagens kurva, åk och turer (samma form som serverns loadDaySum).

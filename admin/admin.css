@@ -180,6 +180,10 @@ h1.page { font-size: 30px; margin: 0 0 8px; line-height: 1.15; }
 .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
 .toolbar .chips { margin: 0; }
 /* Ortsknappen som i appen (Menyknapp Typ=Ort): tonad blå, nål och pil. Själva menyn är webbläsarens egen, osynlig ovanpå. */
+.versions { margin-bottom: 20px; }
+.versions ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.versions li { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.versions strong { font-size: 20px; font-weight: 700; }
 .resort-pick {
   position: relative; display: inline-flex; align-items: center; height: 34px; padding: 0 30px 0 34px; border-radius: 999px;
   background-color: var(--glacier-light); color: var(--glacier); font-size: 13px; font-weight: 600; white-space: nowrap;
