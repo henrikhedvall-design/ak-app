@@ -934,16 +934,6 @@
     drawUsers();
   }
 
-  // Åkare per appversion, nyast först (Henrik 24 dec). Följer vald ort. Demokontot räknas inte.
-  function versionCard(users) {
-    const count = new Map();
-    for (const u of users) if (!u.demo) count.set(u.version || "", (count.get(u.version || "") || 0) + 1);
-    if (![...count.keys()].some(Boolean)) return "";
-    const rows = [...count].sort(([a], [b]) => (!a) - (!b) || b.localeCompare(a, "sv", { numeric: true }));
-    return `<div class="card versions"><div class="label">Åkare per version</div>
-      <ul>${rows.map(([v, n]) => `<li><span class="muted">${esc(v || "Okänd")}</span><strong>${n.toLocaleString("sv-SE")}</strong></li>`).join("")}</ul></div>`;
-  }
-
   function drawUsers() {
     // Ortsfiltret: bara de som har en skiddag på vald ort. Orterna sorteras efter antal åkare.
     const riders = (id) => state.users.filter((u) => u.resorts && u.resorts[id]).length;
@@ -967,7 +957,6 @@
           <option value="">Alla orter</option>${resorts.map((r) => `<option value="${esc(r.id)}" ${resort && r.id === resort.id ? "selected" : ""}>${esc(r.name)} (${r.n.toLocaleString("sv-SE")})</option>`).join("")}
         </select><span class="resort-name">${esc(resort ? resort.name : "Alla orter")}</span></label>` : ""}
         <div class="chips">${chip("all", "Alla", all.length)}${chip("suspended", "Avstängda", susp.length)}</div></div>
-      ${versionCard(all)}
       <div class="table-card"><div class="table-wrap">
         ${shown.length === 0 ? '<div class="empty">Ingen användare matchar.</div>' : `
         <table class="stack users-table">
@@ -1029,7 +1018,7 @@
         ${avatar(u.name, u.avatar, "xl")}
         <div class="grow">
           <h1 class="display">${esc(u.name)} ${isSusp ? `<span class="tag dot suspended">Avstängd${forever(u.suspended_until) ? "" : ` till ${day(u.suspended_until)}`}</span>` : '<span class="tag dot active">Aktiv</span>'}<span class="tag info">Ålder 15+ bekräftad</span></h1>
-          <div class="muted meta-line" style="margin-top:6px">${u.age} år · medlem sedan ${day(u.created_at)} ${new Date(u.created_at).getFullYear()} · senast aktiv ${lastActive(u.last_active_at)}${u.home_town ? ` · hemort ${esc(u.home_town)}` : ""}${loginLine(u)}</div>
+          <div class="muted meta-line" style="margin-top:6px">${u.age} år · medlem sedan ${day(u.created_at)} ${new Date(u.created_at).getFullYear()} · senast aktiv ${lastActive(u.last_active_at)}${u.version ? ` · version ${esc(u.version)}` : ""}${u.home_town ? ` · hemort ${esc(u.home_town)}` : ""}${loginLine(u)}</div>
           ${isSusp && u.suspended_reason ? `<div class="muted" style="margin-top:4px">Skäl: ${esc(u.suspended_reason)}</div>` : ""}
         </div>
         <div class="btns">
