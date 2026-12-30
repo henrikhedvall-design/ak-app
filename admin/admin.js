@@ -699,8 +699,11 @@
   function estimate(e) {
     const t = e.airtime || e.value;
     const g = 9.81;
-    // Som appen (Scoring.height): högsta punkten över linjen mellan upphopp och landning.
-    const h = (g * t * t) / 8;
+    // Som appen (Scoring.height): högsta punkten över linjen mellan upphopp och landning. Vid en klippa hela fallet
+    // till landningen (cliff_fall från servern) plus bågen över upphoppet.
+    const fall = Math.min(e.cliff_fall || 0, (g * t * t) / 2);
+    const up = (g * t) / 2 - fall / t;
+    const h = fall > 0 ? fall + (up * up) / (2 * g) : (g * t * t) / 8;
     const parts = [`ca ${h.toFixed(1).replace(".", ",")} m högt`];
     // Som appen (Scoring.length, Henrik 18 dec): av farten vid upphoppet går g·t/2 uppåt, resten framåt
     // (minst jump_forward_min_share av farten), och jump_length_trim räknas av det (rampens broms, luftmotstånd).
@@ -708,8 +711,13 @@
     if (e.takeoff_speed_kmh) {
       const lim = (state.me && state.me.limits) || {};
       const trim = lim.jump_length_trim > 0 ? lim.jump_length_trim : 0.97;
-      const floor = lim.jump_forward_min_share > 0 ? lim.jump_forward_min_share : 0.6;
-      const v = e.takeoff_speed_kmh / 3.6, up = (g * t) / 2;
+      let floor = lim.jump_forward_min_share > 0 ? lim.jump_forward_min_share : 0.6;
+      // Långsamt från en kant räknas hela farten framåt (Limits.ledgeForwardShare, Henrik 30 dec).
+      const full = lim.jump_ledge_full_kmh ?? 8, end = lim.jump_ledge_end_kmh ?? 14;
+      if (fall > 0 && full > 0) {
+        floor += (1 - floor) * Math.min(Math.max((end - e.takeoff_speed_kmh) / Math.max(end - full, 0.1), 0), 1);
+      }
+      const v = e.takeoff_speed_kmh / 3.6;
       const forward = Math.max(Math.sqrt(Math.max(v * v - up * up, 0)), floor * v);
       parts.push(`ca ${Math.round(forward * trim * t)} m långt`);
     }
